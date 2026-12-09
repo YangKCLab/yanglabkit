@@ -16,6 +16,8 @@ skills/
     SKILL.md           # skill definition (frontmatter + When to Use / Workflow / Rules)
     reference/         # on-demand reference docs
     data/              # bundled data the skill reads at runtime
+    assets/            # templates the agent copies into the user's project (motion only)
+    scripts/           # scripts the skill runs with `uv run` (motion only)
 tasks/
   README.md            # task-system overview, workflow, and task index
   <task-name>/
@@ -158,6 +160,64 @@ approval.
   (MIT), reworked from word lists into moves. This
   skill ships the sanitized principles only — no manuscript text.
 
+### `yanglabkit-motion`
+
+Turns one study design or one research result into a 3 to 15 second looping
+animation (GIF and MP4) for social media, talks, and READMEs. The scene is
+code in which every frame is a pure function of time, so the output is
+reproducible. Two backends share that contract: HTML (rendered by headless
+Chromium through Playwright) and matplotlib. The user may name the backend;
+otherwise the skill picks HTML for study designs and matplotlib for result
+charts with existing plotting code.
+
+- **The only skill that ships runtime code.** Scripts run with `uv run` and
+  declare their Python dependencies inline (PEP 723). System requirements:
+  `uv`, `ffmpeg`; optional `gifski` and `gifsicle`; Chromium for Playwright
+  for the HTML backend only.
+- **File roles:**
+  - `SKILL.md` — the always-loaded orchestrator: requirements, the six-step
+    workflow (plan, backend, scene, render, check, deliver), and the
+    invariants.
+  - `reference/motion-conventions.md` — solely owns the method, §1–§12:
+    message, plan, the frame contract, layout and type, motion, first and end
+    frame, honesty, review, export, the two backends, and backend choice.
+  - `reference/target.md` — the acceptance spec: items `M1`–`M24`, tiered,
+    each citing its section. `scripts/check.py` decides `M1`–`M10`.
+  - `assets/scaffold.html` — the HTML scene template. It has three scene
+    slots and a kit block (`window.motion`: steps, state setters, SVG chart
+    helpers, the seek and audit functions the scripts call). `check.py`
+    compares a scene's kit block with this file, so change the kit only here.
+  - `assets/scene.py` — the matplotlib scene template (`FACTS`, `S`,
+    `setup()`, `draw(t)`).
+  - `assets/d3.min.js` + `assets/d3.LICENSE` — D3 v7.9.0 (ISC), unmodified,
+    for dense charts only. Loaded from a local copy; scenes never use the
+    network.
+  - `scripts/capture.py` — renders one PNG per frame for either backend and
+    writes `meta.json`. Also the library `check.py` uses to re-render frames
+    and audit text.
+  - `scripts/encode.py` — frames to MP4, GIF, and poster image (ffmpeg;
+    gifski and gifsicle when present).
+  - `scripts/check.py` — the mechanical checks, the contact sheet, and the
+    third-size image.
+  - `scripts/motion_helpers.py` — timing helpers for matplotlib scenes; they
+    mirror the kit's `steps`, `seg`, `lerp`, `ease`, and `lineUpTo`.
+- **Keep the two backends in step.** The step model, the audit fields
+  (`text`, `note`, `opacity`, `fontSize`, `contrast`, `box`), and the timing
+  helpers exist in both `scaffold.html` and the Python files. Change them
+  together, and run both templates through capture, encode, and check before
+  committing (both must pass `M1`–`M10` as shipped).
+- **No example outputs from unpublished work.** Test animations built from a
+  project's results stay outside this public repo.
+- **Provenance:** the method draws on Shu et al. (2021), "What Makes a
+  Data-GIF Understandable?" (doi:10.1109/TVCG.2020.3030396), and adapts
+  explainer guidance (one question, facts stored once, reading time, eased
+  entrances but linear quantities) from the Motion type of
+  [Open Artifacts](https://github.com/openartifactsai/open-artifacts)
+  (Apache-2.0). The scaffold, kit, and scripts were written for this repo.
+  [BaoCut](https://github.com/jimliu/baocut) informed the pre-delivery checks
+  as general practice; its licence does not allow reuse, and no code or text
+  from it is included.
+
 ### `yanglabkit-goalrun`
 
 The automated-mode runner: drives any domain skill to its acceptance target
@@ -192,7 +252,7 @@ skills/<name>/
 
 **Target items** are structured markdown list items:
 `id [tier] check → source ref` — stable per-skill id prefix (`F` figures,
-`W` writing, `C` scicolor), one tier tag, and a back-reference to the method
+`W` writing, `C` scicolor, `M` motion), one tier tag, and a back-reference to the method
 doc section or principle that motivates the item.
 
 **Tiers** (decidability, not importance):
@@ -223,8 +283,9 @@ interactive propose-before-apply gate in automated mode.
 cites its source. When editing a convention or principle, update both files in
 the same commit, and never re-duplicate item text between them.
 
-**Rollout status:** all three domain skills have `reference/target.md`
-(figures F1–F19, writing W0.1–W3.5, WT1–WT2, WD1–WD2, WK1–WK4, scicolor C1–C10); `yanglabkit-goalrun`
+**Rollout status:** all four domain skills have `reference/target.md`
+(figures F1–F19, writing W0.1–W3.5, WT1–WT2, WD1–WD2, WK1–WK4, scicolor C1–C10,
+motion M1–M24); `yanglabkit-goalrun`
 consumes them. A new skill becomes automatable by adding only its target.
 
 ## Evaluation tasks

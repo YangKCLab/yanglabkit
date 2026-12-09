@@ -82,6 +82,16 @@ request matches its description.
   notes, or dictation. In revision mode it diagnoses with evidence and
   proposes an outline or drop-in replacements with rationales, never applying
   edits without approval. No runtime dependencies — pure markdown guidance.
+- **[`yanglabkit-motion`](skills/yanglabkit-motion/SKILL.md)** — Turn one
+  study design or one result into a 3 to 15 second looping animation (GIF and
+  MP4) for social media, talks, and READMEs. The scene is code in which every
+  frame is a pure function of time, so the output is reproducible and every
+  number on screen is computed from one set of facts. Two backends: HTML
+  (rendered by headless Chromium) for study designs, and matplotlib for
+  result charts. A check script measures duration, determinism, reading time,
+  text size, contrast, and the end-frame hold before delivery. This skill
+  ships scripts: it needs `uv` and `ffmpeg`, and Chromium for Playwright for
+  the HTML backend.
 - **[`yanglabkit-goalrun`](skills/yanglabkit-goalrun/SKILL.md)** — Run any of
   the above unattended against its acceptance target. Works differently from
   the other skills — see [Automated mode](#automated-mode-yanglabkit-goalrun)
@@ -89,7 +99,7 @@ request matches its description.
 
 ## Automated mode (`yanglabkit-goalrun`)
 
-The three domain skills are **interactive**: they activate automatically when
+The four domain skills are **interactive**: they activate automatically when
 your request matches, and (for writing) propose edits rather than apply them.
 `yanglabkit-goalrun` is the exception — a runner that drives a domain skill to
 a finished, verified artifact **without you in the loop**.
@@ -173,6 +183,15 @@ cover the broad research lifecycle can refer to these skill sets:
   unchanged. Its AI tells are adapted from the `unslop` skill in
   [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan
   (MIT).
+
+- **[`yanglabkit-motion`](skills/yanglabkit-motion/SKILL.md)** bases its
+  method on Shu et al. (2021),
+  [*"What Makes a Data-GIF Understandable?"*](https://doi.org/10.1109/TVCG.2020.3030396),
+  and adapts explainer guidance from the Motion type of
+  [Open Artifacts](https://github.com/openartifactsai/open-artifacts)
+  (Apache-2.0): one question per animation, facts stored once, reading time
+  per word, and easing entrances but never quantities. It bundles
+  [D3](https://d3js.org) v7.9.0 (ISC) for dense charts.
 
 ## License
 

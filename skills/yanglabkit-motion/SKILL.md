@@ -1,0 +1,113 @@
+---
+name: yanglabkit-motion
+user-invocable: true
+disable-model-invocation: false
+description: >-
+  Turn one study design or one research result into a short looping animation
+  (GIF and MP4) for social media, talks, and READMEs. Plans one question per
+  animation, writes the scene as code in which every frame is a pure function
+  of time, renders it with an HTML backend (Playwright) or a matplotlib
+  backend, encodes the files, and checks them against a target: duration,
+  determinism, reading time, text size, contrast, end-frame hold. Trigger when
+  the user asks for an animated GIF, a data-GIF, an animated figure or chart,
+  an explainer animation of a paper, study design, or finding, or a short
+  video to share a result.
+---
+
+# yanglabkit-motion — Short animations of a study design or a result
+
+Make a 3 to 15 second looping animation that a stranger can follow in a feed,
+on a phone, without sound. One animation answers one question. The scene is
+code: every frame is drawn from its time, so the output is reproducible and
+every number on screen is computed from one set of facts.
+
+The skill reads `reference/motion-conventions.md` (the method) and
+`reference/target.md` (the acceptance spec). Unlike the other yanglabkit
+skills, it ships code: two scene templates in `assets/` and three scripts in
+`scripts/`.
+
+## When to Use
+
+- "Make a GIF of this result / this figure / our study design."
+- An animated chart or explainer for a paper thread, a talk slide, or a README.
+- Turning an existing matplotlib figure into an animation.
+- Not for narrated or long videos, and not for static figures (use
+  `yanglabkit-figures`).
+
+## Requirements
+
+- `uv` and `ffmpeg`. Optional: `gifski` (better GIFs) and `gifsicle` (smaller
+  GIFs).
+- HTML backend only: Chromium for Playwright, installed once with
+  `uv run --with playwright playwright install chromium`.
+- The scripts declare their own Python dependencies, so `uv run` needs no
+  setup. If a matplotlib scene imports other packages, add them:
+  `uv run --with pandas <skill>/scripts/capture.py …`.
+
+## Workflow
+
+`<skill>` below is the folder that holds this file. Work in the user's project
+folder, never inside `<skill>`.
+
+1. **Plan (§1, §2).** Write the question, its one-line answer, the facts with
+   their sources, and the table of steps with seconds and new words. Show the
+   plan to the user and wait for agreement before building.
+2. **Choose the backend (§12).** The user's choice wins. Otherwise HTML for a
+   study design and matplotlib for a result chart with existing plotting code.
+   State the choice.
+3. **Write the scene.** Copy `assets/scaffold.html` (§10) or `assets/scene.py`
+   (§11) and fill it in, following §3 to §7.
+4. **Render and encode.**
+
+   ```
+   uv run <skill>/scripts/capture.py scene.html --out frames
+   uv run <skill>/scripts/encode.py frames --out out/<name>
+   ```
+
+   Then write the alt text to `out/<name>.alt.txt` (§9).
+5. **Check and review (§8).**
+
+   ```
+   uv run <skill>/scripts/check.py scene.html --frames frames --out out/<name>
+   ```
+
+   Fix what fails and run steps 4 and 5 again. Then look at
+   `out/<name>.sheet.png` and `out/<name>.third.png`, and go through the
+   judged items of `reference/target.md`.
+6. **Deliver.** Give the user the GIF, MP4, poster image, alt text, and scene
+   source. Report what the check measured, which frames you looked at, and
+   what the user still needs to judge.
+
+## Rules
+
+- **One question per animation,** 3 to 15 seconds.
+- **Every frame is a pure function of time.** No clock, no unseeded random
+  number, no network, no CSS or library animation that runs by itself.
+- **The facts are written once,** each with its source, and every drawn amount
+  is computed from them. Never invent or fill in a number.
+- **Quantities move linearly.** Only entrances are eased. No decorative
+  motion, and no animating a chart into existence unless the growth is the
+  data.
+- **The first frame is the thumbnail; the end frame holds the whole result**
+  for at least 2 seconds. No fade-out and no reverse playback.
+- **Text is at least 24 px (small print 16 px) on a 1200 px frame,** with
+  4.5:1 contrast.
+- **Colours come from the project's palette or from `yanglabkit-scicolor`.**
+  Never rainbow or jet. Never a pie chart.
+- **Leave the kit block of the scaffold unchanged.**
+- **Outputs stay local.** Never post, upload, or commit an animation to a
+  public place unless the user asks. Results may be unpublished.
+
+## Automated mode
+
+Handled by the sibling `yanglabkit-goalrun` skill (explicit opt-in only),
+which iterates an animation against `reference/target.md` and writes the
+target report. This skill's own workflow is interactive: it stops for the
+user's agreement on the plan in step 1 and ends at step 6.
+
+## Cross-skill
+
+- Colour choices defer to `yanglabkit-scicolor`, unless the project already
+  has a palette.
+- Chart styling follows `yanglabkit-figures`, with the three exceptions listed
+  in §4 of the method.

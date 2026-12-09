@@ -4,13 +4,13 @@ user-invocable: true
 disable-model-invocation: false
 description: >-
   Run a yanglabkit skill unattended against its acceptance target. Given an
-  artifact task (a figure, a passage, a palette) and explicit user opt-in, it
+  artifact task (a figure, a passage, a palette, an animation) and explicit user opt-in, it
   does the work with the domain skill's method, iterates until every
   mechanical and judged item in that skill's reference/target.md passes, and
   writes a target report the /goal evaluator (or the user) can check.
   Advisory items are reported, never blocking. Trigger when the user asks for
   an unattended or automated pass, sets up a Claude Code /goal for
-  figure/prose/palette work, or asks to run a yanglabkit skill "to target".
+  figure/prose/palette/animation work, or asks to run a yanglabkit skill "to target".
 ---
 
 # yanglabkit-goalrun — Automated runs against a skill target
@@ -31,7 +31,7 @@ automated contract: **iterate against the target, prove it with a report.**
 ## Workflow
 
 1. **Resolve the domain skill and its target.** Targets live at a fixed path:
-   `skills/<name>/reference/target.md` (figures, writing, scicolor). Load the
+   `skills/<name>/reference/target.md` (figures, writing, scicolor, motion). Load the
    target and the domain skill's method docs. If the artifact lives in a git
    repository, create the working branch now (see Rules).
 2. **Do the work with the domain skill's method.** The runner changes the
@@ -91,6 +91,7 @@ decidable state.
 | `yanglabkit-figures` | `reference/target.md` (F1–F19) | figure file | mostly mechanical |
 | `yanglabkit-writing` | `reference/target.md` (W0.1–W3.5 by level, WT, WD, WK) | passage/file | judged (no mechanical items, by design) |
 | `yanglabkit-scicolor` | `reference/target.md` (C1–C10) | palette / its use in a figure | mixed |
+| `yanglabkit-motion` | `reference/target.md` (M1–M24) | animation (GIF, MP4, poster, alt text) | mixed; `scripts/check.py` decides M1–M10 |
 
 When a figure task uses scicolor (it always should), the figure's report
 covers the colour items via F6 — a separate scicolor report is only needed for
