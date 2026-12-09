@@ -45,6 +45,10 @@ frame width for another size.
 Write these two things down before any code. They become the top of the scene
 file.
 
+The choices behind the plan (message, audience, what to keep, wording, look)
+come from the user's answers or from the agent's defaults. §14 gives the two
+routes and the "Choices" list that the plan carries.
+
 - **The facts, once.** Every number, date, and quoted text the animation shows,
   each with its source (file, table, or page). The scene keeps them in one
   `facts` object and computes every drawn amount from it: say 200, draw 200. A
@@ -365,6 +369,73 @@ an element between two states; `motion.mix(a, b, p)` blends two colours;
 `ease.back` overshoots. `motion_helpers.py` has `focus`, `stagger`, and
 `ease.back` for matplotlib scenes. A camera move is a `put` with `scale`, `x`,
 and `y` on one element that wraps the scene content.
+
+## §14 The brief: Q&A route and automatic route
+
+The plan of §2 rests on choices: the question, the audience, what to show,
+what to cut, how the takeaway is worded, how it looks. There are two routes to
+those choices. Both end in the same plan, and both show the plan to the user
+before any scene code is written.
+
+| Route | Who decides | Use it when |
+|---|---|---|
+| Q&A | The user, one question at a time | The user asks for it ("ask me first", "interview me"); or a choice in the *must ask* rows below has no answer in the request or the project |
+| Automatic | The agent, from the request and the project | The user asks for it ("just make it", "you decide"), or does not name a route and the *must ask* rows are answered |
+
+The user's choice of route wins, and the user can change it at any time:
+"decide the rest" ends the questions, and "ask me about X" opens one. An
+unattended run (`yanglabkit-goalrun`) always uses the automatic route and asks
+nothing.
+
+**The choices.** Both routes settle the same list. The Q&A route asks about
+each; the automatic route takes the default.
+
+| # | Choice | Ask | Automatic default |
+|---|---|---|---|
+| 1 | Message | Which one question should this answer, and what is the one-line answer? | The main claim of the paper, abstract, or figure the user pointed to. *Must ask* if the material supports several claims and none stands out. |
+| 2 | Source of the numbers | Which file, table, or figure holds the numbers? | The project's own data files or published figure. *Must ask* if none is found. Never estimate a number. |
+| 3 | Audience and place | Who sees it and where: a social feed, a talk slide, a README? | A social feed, on a phone, without sound. |
+| 4 | Kind and concrete case | Show the design, the result, or both? Which single case stands for the design? | §1: the result if one chart carries the claim; the design if the method is the news. The case is the first real example in the materials. |
+| 5 | Keep and cut | Which comparison or qualification must stay? What can go? | Keep the qualification that keeps the answer true; cut in the order of §1. |
+| 6 | Takeaway wording | How strongly should the takeaway state the finding? | The authors' own wording, shortened. Never stronger than the source. |
+| 7 | Look | Is there a palette, a figure, or a site to match? Plain, or with more polish? | The project's palette if it has one, otherwise `yanglabkit-scicolor` (§4); two or three polish techniques whose conditions hold (§13). |
+| 8 | Format | Length, frame shape, language, backend? | The shortest row of the §1 table that fits; 1200 × 675; the language of the source; backend by §12. |
+| 9 | Sharing | Are the results public? | Treat them as unpublished: outputs stay local. |
+
+**Rules for the Q&A route.**
+
+- **Look up before asking.** Read the request and the project first. Ask only
+  what they leave open. A fact that a file can answer (a count, a date, a
+  colour) is looked up, never asked.
+- **One question at a time,** in the order of the table. An earlier answer
+  often settles a later question.
+- **Offer answers.** Give two to four concrete options drawn from the
+  material, and say which one you recommend and why in one line. "Which
+  question should it answer?" with three candidate questions is quick to
+  answer; an open question is not.
+- **Ask about choices, not about craft.** Timing, easing, positions, and font
+  sizes are the agent's job under §3 to §6. Ask about them only if the user
+  raised them.
+- **Stop early.** Most requests need three to six questions. Stop when the
+  remaining choices have an obvious default, and take that default.
+- Use the question tool of the agent runtime if it has one. Otherwise ask in
+  plain text with numbered options and wait for the answer.
+
+**Rules for the automatic route.**
+
+- **Decide, do not guess facts.** The agent chooses design details. It never
+  fills in a number, a date, or a quotation that the sources do not give.
+- **Switch to one question when a *must ask* row is open.** Ask that question
+  only, then continue automatically.
+- **Mark the assumptions.** Each choice the user did not give is an
+  assumption.
+
+**The plan records the brief.** Under the question and its answer, the plan
+has a short "Choices" list: one line per row of the table that mattered, each
+marked *given* (the user said it, in the request or in an answer) or *assumed*
+(the agent took the default, with the reason in a few words). The user can
+then correct an assumption in one reply. A *given* choice is binding: the
+finished animation follows it, or the delivery note says why it could not.
 
 ---
 

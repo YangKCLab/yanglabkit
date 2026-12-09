@@ -5,7 +5,8 @@ disable-model-invocation: false
 description: >-
   Turn one study design or one research result into a short looping animation
   (GIF and MP4) for social media, talks, and READMEs. Plans one question per
-  animation, writes the scene as code in which every frame is a pure function
+  animation (asking the user clarification questions, or deciding the details
+  itself), writes the scene as code in which every frame is a pure function
   of time, renders it with an HTML backend (Playwright) or a matplotlib
   backend, encodes the files, and checks them against a target: duration,
   determinism, reading time, text size, contrast, end-frame hold. Trigger when
@@ -49,9 +50,21 @@ skills, it ships code: two scene templates in `assets/` and three scripts in
 `<skill>` below is the folder that holds this file. Work in the user's project
 folder, never inside `<skill>`.
 
-1. **Plan (§1, §2).** Write the question, its one-line answer, the facts with
-   their sources, and the table of steps with seconds and new words. Show the
-   plan to the user and wait for agreement before building.
+1. **Brief and plan (§14, §1, §2).** Settle the design choices by one of two
+   routes, then write the plan.
+   - **Q&A route:** ask the user clarification questions about intent and
+     design, one at a time, each with options and a recommendation. Use it
+     when the user asks to be asked, or when the request and the project do
+     not say which question the animation answers or where its numbers come
+     from.
+   - **Automatic route:** decide every design detail yourself from the
+     request, the project, and the defaults of §14. Use it when the user says
+     so, or names no route and nothing essential is open.
+
+   In both routes, write the question, its one-line answer, the "Choices"
+   list (each choice marked given or assumed), the facts with their sources,
+   and the table of steps with seconds and new words. Show the plan to the
+   user and wait for agreement before building.
 2. **Choose the backend (§12).** The user's choice wins. Otherwise HTML for a
    study design and matplotlib for a result chart with existing plotting code.
    State the choice.
@@ -83,6 +96,9 @@ folder, never inside `<skill>`.
 ## Rules
 
 - **One question per animation,** 3 to 15 seconds.
+- **Design choices may be assumed; facts may not.** On the automatic route
+  the agent decides details and marks each as assumed in the plan. A choice
+  the user gave is binding.
 - **Every frame is a pure function of time.** No clock, no unseeded random
   number, no network, no CSS or library animation that runs by itself.
 - **The facts are written once,** each with its source, and every drawn amount
@@ -105,8 +121,9 @@ folder, never inside `<skill>`.
 
 Handled by the sibling `yanglabkit-goalrun` skill (explicit opt-in only),
 which iterates an animation against `reference/target.md` and writes the
-target report. This skill's own workflow is interactive: it stops for the
-user's agreement on the plan in step 1 and ends at step 6.
+target report. It always takes the automatic route of §14 and asks no
+questions. This skill's own workflow is interactive in both routes: it stops
+for the user's agreement on the plan in step 1 and ends at step 6.
 
 ## Cross-skill
 

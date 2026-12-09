@@ -86,7 +86,9 @@ request matches its description.
   study design or one result into a 3 to 15 second looping animation (GIF and
   MP4) for social media, talks, and READMEs. The scene is code in which every
   frame is a pure function of time, so the output is reproducible and every
-  number on screen is computed from one set of facts. Two backends: HTML
+  number on screen is computed from one set of facts. Two routes to the
+  plan: the agent asks you clarification questions about intent and design,
+  or it decides the details itself and lists what it assumed. Two backends: HTML
   (rendered by headless Chromium) for study designs, and matplotlib for
   result charts. A check script measures duration, determinism, reading time,
   text size, contrast, and the end-frame hold before delivery. This skill

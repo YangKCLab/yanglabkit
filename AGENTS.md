@@ -176,13 +176,15 @@ charts with existing plotting code.
   for the HTML backend only.
 - **File roles:**
   - `SKILL.md` — the always-loaded orchestrator: requirements, the six-step
-    workflow (plan, backend, scene, render, check, deliver), and the
+    workflow (brief and plan by the Q&A or the automatic route, backend,
+    scene, render, check, deliver), and the
     invariants.
-  - `reference/motion-conventions.md` — solely owns the method, §1–§13:
+  - `reference/motion-conventions.md` — solely owns the method, §1–§14:
     message, plan, the frame contract, layout and type, motion, first and end
     frame, honesty, review, export, the two backends, backend choice, and the
-    polish techniques with the condition for each.
-  - `reference/target.md` — the acceptance spec: items `M1`–`M26`, tiered,
+    polish techniques with the condition for each, and the two routes to
+    the brief (Q&A and automatic).
+  - `reference/target.md` — the acceptance spec: items `M1`–`M27`, tiered,
     each citing its section. `scripts/check.py` decides `M1`–`M10`.
   - `assets/scaffold.html` — the HTML scene template. It has three scene
     slots and a kit block (`window.motion`: steps, state setters, SVG chart
@@ -287,7 +289,7 @@ the same commit, and never re-duplicate item text between them.
 
 **Rollout status:** all four domain skills have `reference/target.md`
 (figures F1–F19, writing W0.1–W3.5, WT1–WT2, WD1–WD2, WK1–WK4, scicolor C1–C10,
-motion M1–M26); `yanglabkit-goalrun`
+motion M1–M27); `yanglabkit-goalrun`
 consumes them. A new skill becomes automatable by adding only its target.
 
 ## Evaluation tasks

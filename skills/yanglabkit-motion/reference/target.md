@@ -69,6 +69,9 @@ M11 is checked from the scene source.
 - M25 `[judged]` Every polish technique in use meets its condition in the
   §13 table (for example, object constancy only between states of the same
   things), and nothing is dimmed, zoomed, or mid-move in the end frame? → §13
+- M27 `[judged]` The plan has a "Choices" list that marks each design choice
+  as given by the user or assumed by the agent; the animation follows every
+  given choice; and no number, date, or quotation was assumed? → §14
 - M23 `[advisory]` A first-time viewer could repeat the takeaway after one
   loop? → §1, §6
 - M24 `[advisory]` The pacing feels right at normal speed: neither rushed nor
