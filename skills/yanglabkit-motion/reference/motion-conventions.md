@@ -55,15 +55,15 @@ file.
 
   | Step | Seconds | What happens | New words |
   |---|---|---|---|
-  | show | 4.5 | One survey item, as a participant saw it | title, the item |
+  | show | 4.0 | One survey item, as a participant saw it | title, the item |
   | assign | 2.5 | The participant is assigned to one of two versions | two labels |
   | tally | 3.5 | All 200 participants are counted into the two groups | counter label |
   | hold | 3.0 | The takeaway line appears and stays | takeaway |
 
-- **Reading time.** A step lasts at least 1 second plus 0.3 seconds for each
+- **Reading time.** A step lasts at least 1 second plus 0.25 seconds for each
   word that first appears in it. Count the words a viewer must read to follow
   the step. Do not count small print (sources, caveats) or a translation of a
-  line already counted. At this rate a 15-second animation holds about 30
+  line already counted. At this rate a 15-second animation holds about 40
   words. If the words do not fit, cut words.
 - **What the motion means.** Decide what time on screen stands for:
 
@@ -159,6 +159,14 @@ frame alone, and lets a reviewer jump to any moment.
 - **The first frame is the thumbnail.** At `t = 0` the title or question and
   the subject are already on screen. An entrance that starts at 0 is invisible
   in the thumbnail, so the first elements have no entrance.
+- **Do not open with a long still.** A feed viewer takes a frame that does
+  not move for several seconds for a still image. If the first step lasts
+  more than about 3 seconds, start a motion that carries data within the first
+  half second, while the title is being read. Counting the units in (the
+  participants, the outlets, the posts) works well. The title itself stays
+  still. If that motion draws the subject, the thumbnail shows the title
+  alone, which is acceptable. Another fix is to move words out of the first
+  step so that it becomes shorter.
 - **The title is the viewer's question or a neutral description.** Let the
   animation deliver the answer.
 - **The end frame holds the whole result:** the finished chart or tally, the
@@ -327,7 +335,8 @@ building.
   (the end frame, no reverse playback, progress).
 - [Open Artifacts](https://github.com/openartifactsai/open-artifacts)
   (Apache-2.0), Motion type. §1 (one question, how much fits, a concrete
-  case), §2 (facts once, reading time), §5 (ease entrances, not quantities),
+  case), §2 (facts once, reading time; its rate is 0.3 seconds per word, and this
+  skill uses 0.25 to shorten the opening still), §5 (ease entrances, not quantities),
   and §8 (review as a first-time viewer) adapt its explainer guidance.
 - The frame contract (§3) and the checks before delivery (§8) follow common
   practice in code-driven video tools, including Open Artifacts and

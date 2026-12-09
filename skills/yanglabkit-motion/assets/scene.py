@@ -27,7 +27,7 @@ GROUND, INK, MUTED, ACCENT = "#ffffff", "#1a1a1a", "#5f6368", "#0072b2"
 
 # 2. The steps, in order: (name, seconds, words that first appear in the step).
 S = steps([
-    ("title", 3.2, "Replace this title with the viewer's question"),
+    ("title", 2.8, "Replace this title with the viewer's question"),
     ("bar", 2.0, "48%"),
     ("hold", 3.0),
 ])

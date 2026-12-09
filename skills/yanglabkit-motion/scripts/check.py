@@ -42,6 +42,7 @@ LARGE_TEXT_PX = 40
 MARGIN_PX = 24
 MIN_DURATION, MAX_DURATION = 3.0, 15.0
 MIN_HOLD = 2.0
+SECONDS_PER_WORD = 0.25
 MAX_GIF_FRAMES = 350
 MAX_GIF_PIXELS = 300_000_000
 
@@ -199,11 +200,11 @@ def main() -> None:
     short = []
     for s in steps:
         words = len(s["words"].split())
-        need = 1.0 + 0.3 * words if words else 0.0
+        need = 1.0 + SECONDS_PER_WORD * words if words else 0.0
         if s["t1"] - s["t0"] + 1e-6 < need:
             short.append(f"{s['name']} lasts {s['t1'] - s['t0']:.2f} s, {words} new words need {need:.2f} s")
     total_words = sum(len(s["words"].split()) for s in steps)
-    record("M6", not short, "; ".join(short) if short else f"every step lasts 1 s + 0.3 s per new word ({total_words} declared words in {len(steps)} steps)")
+    record("M6", not short, "; ".join(short) if short else f"every step lasts 1 s + {SECONDS_PER_WORD:g} s per new word ({total_words} declared words in {len(steps)} steps)")
 
     # M7 to M9 from the text audit
     small, faint, outside, overlap = set(), set(), set(), set()

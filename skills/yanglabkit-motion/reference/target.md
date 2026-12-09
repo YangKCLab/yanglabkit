@@ -26,7 +26,7 @@ M11 is checked from the scene source.
   frames? → §3
 - M4 `[mechanical]` The first frame is not blank? → §6
 - M5 `[mechanical]` The end frame stays unchanged for at least 2 seconds? → §6
-- M6 `[mechanical]` Every step lasts at least 1 second plus 0.3 seconds per
+- M6 `[mechanical]` Every step lasts at least 1 second plus 0.25 seconds per
   word that first appears in it? → §2
 - M7 `[mechanical]` All text is at least 24 px, and small print at least
   16 px, on a 1200 px wide frame? → §4
@@ -41,8 +41,9 @@ M11 is checked from the scene source.
   meaning? → §4
 - M12 `[judged]` The animation answers one question, and that question and its
   one-line answer are written at the top of the plan? → §1
-- M13 `[judged]` The first frame shows the title or question and the subject,
-  with no entrance in progress? → §6
+- M13 `[judged]` The first frame shows the title or question; and the opening
+  is not a long still: the first step lasts about 3 seconds or less, or a
+  motion that carries data starts within its first half second? → §6
 - M14 `[judged]` Every number, date, and quoted text on screen matches the
   facts and their source, and every drawn amount is computed from the facts
   (counts drawn to scale)? → §2, §7
@@ -81,7 +82,7 @@ the evidence for M1 to M10 from the output of `scripts/check.py`.
 - …
 - M14 pass — 200 dots drawn from facts.participants; group counts 98 and 102 match Table 1
 - …
-- M24 advisory — the first step is static for 4.5 s while the item is read
+- M24 advisory — the first step is static for 4.0 s while the item is read
 ```
 
 Done = every `[mechanical]` and `[judged]` item is `pass`, each with one line
