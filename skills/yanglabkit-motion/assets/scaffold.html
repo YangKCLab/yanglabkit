@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion scene</title>
+<style>
+/* ---- kit styles: do not edit ---- */
+html, body { margin: 0; background: #e9e9e9; }
+#stage {
+  position: relative; overflow: hidden;
+  width: 1200px; height: 675px;
+  background: var(--ground); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* Named styles (method §15). A skin sets the ground, ink and line weight; a palette sets the data colours
+   --c1 to --c6. Choose them with data-skin and data-palette on #stage. The same values are in
+   scripts/motion_helpers.py. A project palette overrides them from the scene's own CSS: #stage { --c1: …; } */
+:where(#stage) { --ground: #faf7f0; --ink: #1f1d1a; --muted: #5e5a52; --rule: #d8d2c4; --panel: #ffffff; --stroke: 2px; --radius: 4px; --title-weight: 700; --c1: #0071b2; --c2: #d55e00;
+  --accent: var(--c1);  /* the one thing to look at */
+  --second: var(--c2);  /* a second group, only when two groups are compared */ }
+:where(#stage[data-skin="plain"]) { --ground: #ffffff; --ink: #1a1a1a; --muted: #5f6368; --rule: #d0d3d6; --panel: #f3f4f5; --stroke: 2px; --radius: 2px; --title-weight: 700; }
+:where(#stage[data-skin="slate"]) { --ground: #15212b; --ink: #f1f4f6; --muted: #a7b3bd; --rule: #3a4a57; --panel: #1e2d3a; --stroke: 2.5px; --radius: 4px; --title-weight: 700; }
+:where(#stage[data-skin="poster"]) { --ground: #ffffff; --ink: #0d0d0d; --muted: #4d4d4d; --rule: #0d0d0d; --panel: #f0f0f0; --stroke: 4px; --radius: 0px; --title-weight: 800; }
+:where(#stage[data-palette="pair"]) { --c1: #0071b2; --c2: #d55e00; }
+:where(#stage[data-palette="highlight"]) { --c1: #d55e00; --c2: #8a8a8a; }
+:where(#stage[data-palette="categorical"]) { --c1: #0071b2; --c2: #d55e00; --c3: #009e73; --c4: #cc79a7; --c5: #e69f00; --c6: #56b4e9; }
+:where(#stage[data-palette="sequential"]) { --c1: #011959; --c2: #1c5a62; --c3: #687b3e; --c4: #d29343; --c5: #fdb7bc; }
+:where(#stage[data-palette="diverging"]) { --c1: #033e7d; --c2: #71a8c4; --c3: #d39774; --c4: #8b2706; }
+:where(#stage[data-skin="slate"][data-palette="pair"]), :where(#stage[data-skin="slate"]:not([data-palette])) { --c1: #56b4e9; --c2: #e69f00; }
+:where(#stage[data-skin="slate"][data-palette="highlight"]) { --c1: #e69f00; --c2: #7f8b96; }
+:where(#stage[data-skin="slate"][data-palette="categorical"]) { --c1: #56b4e9; --c2: #e69f00; --c3: #009e73; --c4: #cc79a7; --c5: #f0e442; --c6: #d55e00; }
+:where(#stage[data-skin="slate"][data-palette="sequential"]) { --c1: #3c6d56; --c2: #9d892b; --c3: #d29343; --c4: #f8a17b; --c5: #faccfa; }
+:where(#stage[data-skin="slate"][data-palette="diverging"]) { --c1: #71a8c4; --c2: #c9dde7; --c3: #eacebd; --c4: #d39774; }
+#stage, #stage * { box-sizing: border-box; animation: none !important; transition: none !important; }
+#stage > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+#stage svg text { fill: var(--ink); }
+#motion-bar { width: 1200px; display: flex; gap: 12px; align-items: center; padding: 8px 4px; font: 14px ui-monospace, Menlo, monospace; }
+#motion-bar input { flex: 1; }
+/* ---- scene:style — the scene's own CSS goes below ---- */
+.title { position: absolute; left: 60px; top: 48px; right: 60px; margin: 0; font-size: 40px; font-weight: var(--title-weight); line-height: 1.2; }
+.note { position: absolute; left: 60px; bottom: 28px; margin: 0; font-size: 18px; color: var(--muted); }
+</style>
+</head>
+<body>
+<!-- data-width / data-height: frame size in px. data-fps: capture rate. -->
+<!-- data-skin: paper (default), plain, slate or poster. data-palette: pair, highlight, categorical, sequential or diverging (§15). -->
+<div id="stage" data-width="1200" data-height="675" data-fps="30" data-skin="paper" data-palette="pair">
+<!-- scene:markup — static elements of the scene go below -->
+<h1 class="title" id="title">Replace this title with the viewer's question</h1>
+<svg id="chart" width="1200" height="675" viewBox="0 0 1200 675"></svg>
+<p class="note" id="note" data-role="note">Source: replace with the source of the numbers.</p>
+</div>
+
+<script>
+/* ---- kit: do not edit. Everything here is a pure function or writes only what it is told to. ---- */
+(() => {
+  'use strict';
+  const stage = document.getElementById('stage');
+  const W = Number(stage.dataset.width), H = Number(stage.dataset.height);
+  const FPS = Number(stage.dataset.fps) || 30;
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  // A style named in the address (?skin=slate&palette=pair) replaces the scene's own: sample.py uses this.
+  const query = new URLSearchParams(location.search);
+  for (const key of ['skin', 'palette']) if (query.get(key)) stage.dataset[key] = query.get(key);
+  // The value of a colour role or token of the style in use, for example color('accent') or color('c3').
+  const color = (name) => getComputedStyle(stage).getPropertyValue('--' + name).trim();
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  // A frame must depend on t only, so the unseeded random source is closed.
+  Math.random = () => { throw new Error('Math.random is not allowed in a scene: use motion.rng(seed)'); };
+
+  // ---- time ----
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  // Progress of t through [a, b], clamped to 0..1. Linear: ease it yourself for entrances.
+  const seg = (t, a, b) => (b <= a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a)));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const ease = {
+    linear: (p) => clamp01(p),
+    out: (p) => 1 - Math.pow(1 - clamp01(p), 3),
+    inOut: (p) => { p = clamp01(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; },
+    back: (p) => { p = clamp01(p); const c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
+  };
+  // Progress of item i when items start one after another: item i starts i * gap seconds after t0.
+  const stagger = (t, t0, i, gap = 0.12, dur = 0.4) => seg(t, t0 + i * gap, t0 + i * gap + dur);
+  // Highlight and dim. spans[i] = [from, to] is the time item i is the one to look at.
+  // Returns the strength of item i at time t: 1 when it is lit or nothing is lit, dim while another item is lit.
+  const focus = (t, spans, i, dim = 0.4, fade = 0.3) => {
+    const lit = ([a, b]) => seg(t, a, a + fade) * (1 - seg(t, b, b + fade));
+    let other = 0; spans.forEach((sp, j) => { if (j !== i) other = Math.max(other, lit(sp)); });
+    return lerp(1, dim, other * (1 - lit(spans[i])));
+  };
+  // Blend two '#rrggbb' colours: p = 0 gives a, p = 1 gives b.
+  const mix = (a, b, p) => { const n = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)); const x = n(a), y = n(b); return '#' + x.map((v, k) => Math.round(lerp(v, y[k], clamp01(p))).toString(16).padStart(2, '0')).join(''); };
+  // Seeded random numbers in 0..1 (mulberry32). Same seed, same sequence.
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
+
+  // ---- timeline ----
+  // steps([[name, seconds, 'words that first appear in this step'], ...]) lays the steps end to end.
+  // The film's duration is their sum. The last step is the hold on the end frame.
+  let duration = 0, stepList = [];
+  const steps = (defs) => {
+    const out = {}; let t0 = 0; stepList = [];
+    for (const [name, dur, words] of defs) {
+      const s = { name, t0, t1: t0 + dur, dur, words: words || '' };
+      s.p = (t) => seg(t, s.t0, s.t1);          // 0..1 across the step
+      s.at = (t, a, b) => seg(t, s.t0 + a, s.t0 + b); // 0..1 across seconds a..b of the step
+      s.on = (t) => t >= s.t0;                   // the step has started
+      out[name] = s; stepList.push(s); t0 = s.t1;
+    }
+    duration = t0;
+    return out;
+  };
+
+  // ---- elements ----
+  const $ = (sel) => (typeof sel === 'string' ? stage.querySelector(sel) : sel);
+  const $$ = (sel) => Array.from(stage.querySelectorAll(sel));
+  const h = (html, parent = stage) => { const b = document.createElement('div'); b.innerHTML = html.trim(); const el = b.firstElementChild; parent.appendChild(el); return el; };
+  const s = (tag, attrs = {}, parent) => { const el = document.createElementNS(SVGNS, tag); for (const k in attrs) { if (k === 'text') el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); } if (parent) $(parent).appendChild(el); return el; };
+  // Write an element's whole visual state. Anything left out returns to its default,
+  // so calling put twice with the same values always gives the same picture.
+  const put = (sel, p = {}) => {
+    const el = $(sel); if (!el) return;
+    if (el instanceof SVGElement) { el.style.transformBox = 'fill-box'; el.style.transformOrigin = p.origin || 'center'; }
+    else if (p.origin) el.style.transformOrigin = p.origin;
+    const sc = p.scale ?? 1;
+    el.style.transform = `translate(${p.x ?? 0}px, ${p.y ?? 0}px) rotate(${p.rotate ?? 0}deg) scale(${sc * (p.scaleX ?? 1)}, ${sc * (p.scaleY ?? 1)})`;
+    el.style.opacity = String(clamp01(p.opacity ?? 1));
+    el.style.clipPath = p.clip === undefined ? '' : `inset(0 ${((1 - clamp01(p.clip)) * 100).toFixed(3)}% 0 0)`;
+  };
+  // Entrance: p is 0..1 (ease it first). Fades in while moving from an offset to its place.
+  // Carry one element from one state to another (object constancy): p = 0 is `from`, p = 1 is `to`.
+  // Each state may give x, y, scale and opacity. Ease p yourself.
+  const move = (sel, p, from = {}, to = {}) => { const v = (k, d) => lerp(from[k] ?? d, to[k] ?? d, p); put(sel, { x: v('x', 0), y: v('y', 0), scale: v('scale', 1), opacity: v('opacity', 1) }); };
+  const enter = (sel, p, from = {}) => put(sel, { opacity: p, x: (1 - p) * (from.dx ?? 0), y: (1 - p) * (from.dy ?? 0), scale: lerp(from.scale ?? 1, 1, p) });
+  // Draw a path from its start: p = 0 nothing, p = 1 the whole stroke.
+  const stroke = (sel, p) => { const el = $(sel); if (!el) return; const len = el.getTotalLength(); el.style.strokeDasharray = `${len} ${len}`; el.style.strokeDashoffset = String(len * (1 - clamp01(p))); el.style.visibility = p > 0 ? 'visible' : 'hidden'; };
+  const text = (sel, value) => { const el = $(sel); if (el && el.textContent !== String(value)) el.textContent = String(value); };
+
+  // ---- charts: small helpers for simple charts. For dense charts load the local d3.min.js instead. ----
+  // Linear scale from a data range to a pixel range.
+  const scale = (domain, range) => {
+    const [d0, d1] = domain, [r0, r1] = range;
+    const f = (v) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+    f.invert = (px) => d0 + ((px - r0) / (r1 - r0)) * (d1 - d0);
+    f.domain = domain; f.range = range;
+    // About n round tick values inside the domain.
+    f.ticks = (n = 5) => {
+      const span = Math.abs(d1 - d0), raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw) || raw;
+      const lo = Math.min(d0, d1), hi = Math.max(d0, d1), out = [];
+      for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(Number(v.toFixed(10)));
+      return out;
+    };
+    return f;
+  };
+  // Draw an axis into an SVG group. side: 'bottom' (at = y px) or 'left' (at = x px).
+  // grid: length in px of dashed gridlines drawn from each tick across the plot (value axis only).
+  const axis = (parent, o) => {
+    const g = s('g', { class: 'axis axis-' + o.side }, parent);
+    const [r0, r1] = o.scale.range, ticks = o.ticks || o.scale.ticks(o.count || 5);
+    const fmt = o.format || String, size = o.fontSize || 24, tick = o.tickSize ?? 7;
+    const line = (x1, y1, x2, y2, extra = {}) => s('line', Object.assign({ x1, y1, x2, y2, stroke: 'var(--ink)', 'stroke-width': 1.5 }, extra), g);
+    if (o.side === 'bottom') {
+      if (o.line !== false) line(r0, o.at, r1, o.at);
+      for (const v of ticks) { const x = o.scale(v); if (tick) line(x, o.at, x, o.at + tick); s('text', { x, y: o.at + tick + size + 2, 'text-anchor': 'middle', 'font-size': size, text: fmt(v) }, g); }
+    } else {
+      if (o.line !== false) line(o.at, r0, o.at, r1);
+      for (const v of ticks) {
+        const y = o.scale(v);
+        if (o.grid) line(o.at, y, o.at + o.grid, y, { stroke: 'var(--ink)', 'stroke-width': 1, 'stroke-dasharray': '4 5', opacity: 0.22 });
+        if (tick) line(o.at - tick, y, o.at, y);
+        s('text', { x: o.at - tick - 8, y: y + size * 0.35, 'text-anchor': 'end', 'font-size': size, text: fmt(v) }, g);
+      }
+    }
+    return g;
+  };
+  // points: [[xPx, yPx], ...] sorted by x.
+  const linePath = (points) => points.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' ');
+  // The line revealed up to fraction p of its x extent. Linear in x, so equal time shows equal data.
+  // Returns { d, head: [x, y] }: the path so far and the point at its end.
+  const lineUpTo = (points, p) => {
+    const x0 = points[0][0], x1 = points[points.length - 1][0], cut = lerp(x0, x1, clamp01(p));
+    const done = [points[0]]; let head = points[0];
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      if (b[0] <= cut) { done.push(b); head = b; continue; }
+      if (a[0] < cut) { const k = (cut - a[0]) / (b[0] - a[0]); head = [cut, lerp(a[1], b[1], k)]; done.push(head); }
+      break;
+    }
+    return { d: done.length > 1 ? linePath(done) : '', head };
+  };
+
+  // ---- scene and playback ----
+  let scene = null, now = 0, raf = 0, last = null;
+  const seek = (t) => { now = Math.min(duration, Math.max(0, Number(t) || 0)); if (scene) scene.render(now); const bar = document.getElementById('motion-range'); if (bar) { bar.value = String(now); document.getElementById('motion-time').textContent = now.toFixed(2) + ' / ' + duration.toFixed(2) + ' s'; } return now; };
+  const pause = () => { if (raf) cancelAnimationFrame(raf); raf = 0; last = null; };
+  const play = () => { if (raf) return; const tick = (stamp) => { if (last !== null) { let t = now + (stamp - last) / 1000; if (t >= duration) t = 0; seek(t); } last = stamp; raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
+  // Register the scene: { init(stage), render(t) }. init builds elements once; render only computes from t.
+  const start = (def) => {
+    scene = def; if (scene.init) scene.init(stage);
+    if (!(duration > 0)) throw new Error('The scene has no duration: call motion.steps([...]) before motion.scene');
+    if (location.hash !== '#still') {
+      const bar = document.createElement('div'); bar.id = 'motion-bar';
+      bar.innerHTML = '<button id="motion-toggle">pause</button><input id="motion-range" type="range" min="0" step="0.01"><span id="motion-time"></span>';
+      document.body.appendChild(bar);
+      const range = document.getElementById('motion-range'), btn = document.getElementById('motion-toggle');
+      range.max = String(duration);
+      range.addEventListener('input', () => { pause(); btn.textContent = 'play'; seek(Number(range.value)); });
+      btn.addEventListener('click', () => { if (raf) { pause(); btn.textContent = 'play'; } else { play(); btn.textContent = 'pause'; } });
+      seek(0); play();
+    } else { document.body.style.background = 'transparent'; seek(0); }
+  };
+
+  // ---- audit: facts about the text on screen at the current time, for scripts/check.py ----
+  const rgb = (str) => { const m = String(str).match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[, /]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const lum = (c) => { const f = (u) => { u /= 255; return u <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const audit = () => {
+    const base = stage.getBoundingClientRect(), ground = rgb(getComputedStyle(stage).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+    const items = [];
+    for (const el of stage.querySelectorAll('*')) {
+      const own = Array.from(el.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+      if (!own) continue;
+      let opacity = 1, bg = null, note = false, off = false;
+      for (let e = el; e && e !== stage.parentElement; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        opacity *= Number(cs.opacity);
+        if (cs.visibility === 'hidden' || cs.display === 'none') off = true;
+        if (e.dataset && e.dataset.role === 'note') note = true;
+        if (!bg && e.dataset && e.dataset.bg) { const probe = document.createElement('span'); probe.style.color = e.dataset.bg; stage.appendChild(probe); bg = rgb(getComputedStyle(probe).color); probe.remove(); }
+        if (!bg && !(e instanceof SVGElement)) { const c = rgb(cs.backgroundColor); if (c && c.a > 0.98) bg = c; }
+      }
+      if (off || opacity < 0.05) continue;
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const fg = rgb(el instanceof SVGElement ? cs.fill : cs.color) || { r: 0, g: 0, b: 0, a: 1 };
+      const b = bg || ground, l1 = lum(fg), l2 = lum(b);
+      items.push({
+        text: own.slice(0, 80), words: own.split(' ').length, note, opacity: Number(opacity.toFixed(3)),
+        fontSize: Number(parseFloat(cs.fontSize).toFixed(1)),
+        contrast: Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2)),
+        box: [r.left - base.left, r.top - base.top, r.right - base.left, r.bottom - base.top].map((v) => Number(v.toFixed(1))),
+      });
+    }
+    return { t: now, width: W, height: H, items };
+  };
+
+  window.motion = {
+    W, H, fps: FPS, stage,
+    clamp01, seg, lerp, ease, stagger, focus, mix, color, rng, steps,
+    $, $$, h, s, put, move, enter, stroke, text,
+    scale, axis, linePath, lineUpTo,
+    scene: start, seek, play, pause, audit,
+    get skin() { return stage.dataset.skin || 'paper'; },
+    get palette() { return stage.dataset.palette || 'pair'; },
+    get duration() { return duration; },
+    get stepList() { return stepList.map((x) => ({ name: x.name, t0: x.t0, t1: x.t1, words: x.words })); },
+  };
+})();
+</script>
+
+<script>
+/* ---- scene:script — the scene's own code goes below ---- */
+(() => {
+  const M = motion, { ease } = M;
+
+  // 1. The facts, once, each with its source. Every drawn amount is computed from them.
+  const facts = {
+    share: 0.48, // Replace: where this number comes from
+  };
+
+  // 2. The steps, in order. The last one holds the end frame.
+  const S = M.steps([
+    ['title', 2.8, 'Replace this title with the viewer\'s question'],
+    ['bar', 2.0, '48%'],
+    ['hold', 3.0],
+  ]);
+
+  M.scene({
+    // 3. Build every element once.
+    init() {
+      const x = M.scale([0, 1], [160, 1040]);
+      this.x = x;
+      M.axis('#chart', { side: 'bottom', scale: x, at: 430, ticks: [0, 0.25, 0.5, 0.75, 1], format: (v) => Math.round(v * 100) + '%' });
+      this.bar = M.s('rect', { x: x(0), y: 330, width: 0, height: 80, rx: M.color('radius').replace('px', ''), fill: 'var(--accent)' }, '#chart');
+      this.label = M.s('text', { x: x(0), y: 310, 'font-size': 34, 'font-weight': 700, text: '' }, '#chart');
+    },
+    // 4. Draw time t. Compute from t only: no stored state, no clock.
+    render(t) {
+      // The first frame is the thumbnail, so the title is already there at t = 0.
+      M.put('#title', { opacity: 1 });
+      // A quantity moves linearly. Only entrances are eased.
+      const p = S.bar.p(t);
+      const v = facts.share * p;
+      this.bar.setAttribute('width', this.x(v) - this.x(0));
+      this.label.setAttribute('x', this.x(v) + 12);
+      M.text(this.label, Math.round(v * 100) + '%');
+      M.put(this.label, { opacity: S.bar.on(t) ? 1 : 0 });
+      M.enter('#note', ease.out(S.hold.at(t, 0, 0.5)), { dy: 10 });
+    },
+  });
+})();
+</script>
+</body>
+</html>
