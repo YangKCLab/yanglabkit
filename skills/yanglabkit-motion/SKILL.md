@@ -56,7 +56,9 @@ folder, never inside `<skill>`.
    study design and matplotlib for a result chart with existing plotting code.
    State the choice.
 3. **Write the scene.** Copy `assets/scaffold.html` (§10) or `assets/scene.py`
-   (§11) and fill it in, following §3 to §7.
+   (§11) and fill it in, following §3 to §7. Then add the polish techniques
+   of §13 whose conditions hold (highlight and dim, stagger, object
+   constancy, emphasis), two or three at most.
 4. **Render and encode.**
 
    ```
@@ -85,8 +87,9 @@ folder, never inside `<skill>`.
   number, no network, no CSS or library animation that runs by itself.
 - **The facts are written once,** each with its source, and every drawn amount
   is computed from them. Never invent or fill in a number.
-- **Quantities move linearly.** Only entrances are eased. No decorative
-  motion, and no animating a chart into existence unless the growth is the
+- **Quantities move linearly.** Only entrances and non-data movement are
+  eased, and no polish technique touches a mark that carries data. No
+  decorative motion, and no animating a chart into existence unless the growth is the
   data.
 - **The first frame is the thumbnail; the end frame holds the whole result**
   for at least 2 seconds. No fade-out and no reverse playback.

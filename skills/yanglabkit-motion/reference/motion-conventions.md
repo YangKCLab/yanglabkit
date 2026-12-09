@@ -139,7 +139,8 @@ frame alone, and lets a reviewer jump to any moment.
   shows equal data. Easing a quantity distorts it.
 - **Only entrances are eased.** A label, a card, or a marker that arrives may
   fade in while moving 8 to 24 px, over 0.4 to 0.6 seconds, with ease-out. Use
-  one or two properties per entrance. No bounce, spin, or zoom.
+  one or two properties per entrance. No bounce or spin. §13 lists the
+  techniques that make an animation more attractive and when each one fits.
 - **Motion carries data or directs reading.** If a movement does neither,
   remove it. Do not animate the construction of a chart (bars growing from
   zero, a pie sweeping) unless the growth itself is the data.
@@ -261,7 +262,8 @@ control matters. It needs Playwright with Chromium (one-time
   | Time | `seg(t, a, b)`, `lerp`, `ease.out`, `ease.inOut`, `ease.linear`, `rng(seed)` |
   | Steps | `steps([[name, seconds, words], …])` → `S.name.p(t)`, `S.name.at(t, a, b)`, `S.name.on(t)`, `S.name.t0`, `S.name.t1` |
   | Elements | `$`, `$$`, `h(html)`, `s(tag, attrs, parent)` for SVG, `text(el, value)` |
-  | State | `put(el, {opacity, x, y, scale, rotate, clip})`, `enter(el, p, {dx, dy, scale})`, `stroke(path, p)` |
+  | State | `put(el, {opacity, x, y, scale, rotate, clip})`, `enter(el, p, {dx, dy, scale})`, `move(el, p, from, to)`, `stroke(path, p)` |
+  | Polish (§13) | `stagger(t, t0, i, gap, dur)`, `focus(t, spans, i, dim)`, `mix(colourA, colourB, p)`, `ease.back` |
   | Charts | `scale(domain, range)` with `.ticks(n)`, `axis(parent, {side, scale, at, ticks, format, grid})`, `linePath(points)`, `lineUpTo(points, p)` |
 
 - **`put` writes the whole state** of an element each time. A property left
@@ -306,7 +308,7 @@ exists. It needs no browser.
   `set_text`, `set_width`. Do not call `ax.clear()` or create artists in
   `draw`.
 - **Helpers** come from `scripts/motion_helpers.py`: `steps`, `seg`, `lerp`,
-  `ease`, and `line_up_to(xs, ys, p)`. The capture script puts that folder on
+  `ease`, `stagger`, `focus`, and `line_up_to(xs, ys, p)`. The capture script puts that folder on
   the import path.
 - **Mark small print** with `gid="note"` on the text artist.
 - **Fonts.** Set a font stack that exists on the machine. The same scene can
@@ -324,6 +326,45 @@ exists. It needs no browser.
 
 One animation uses one backend. State the choice and the reason before
 building.
+
+## §13 Polish: techniques that make it attractive
+
+A correct animation can still look flat. The techniques below are what
+explainer videos and animated data stories use. Each one is allowed only where
+its condition holds. Use two or three in one animation, not all of them. Apply
+them after the plan, the facts, and the timing are settled, and never trade a
+rule of §5 or §7 for one.
+
+| Technique | What it does | Use it when | Do not use it when |
+|---|---|---|---|
+| Highlight and dim | The item being explained is at full strength; the others drop to about 40% | Several rows, series, or groups are explained one after another | There is one item, or the comparison between items is the point of that moment |
+| Stagger | Items of a group enter one after another, 0.08 to 0.15 s apart | A group of 3 to 12 like items arrives (rows, labels, cards) | The order would suggest a ranking or a time order that does not exist |
+| Object constancy | An element moves or changes instead of being replaced, so the viewer follows the same object | The same things are shown in two states: the same participants before and after, the same units regrouped | The two states show different things or different units. Dots that stand for 15 outlets must not turn into a bar that stands for a share of citations |
+| Eased movement | A position changes with ease-in-out instead of a constant rate | A non-data object travels: a card, a copy of a group, a label | The position is data (a point moving along an axis, a line advancing through dates) |
+| Small overshoot | An arriving label or marker goes slightly past its place and settles (`ease.back`), over 0.3 to 0.5 s | One key value or callout arrives and deserves emphasis. At most two or three times per animation | On a bar, line, count, or anything whose size or position is data. An overshooting bar shows a value that was never measured |
+| Camera move | The view zooms to one region and returns | A detail is too small to read in the full view, and the viewer has already seen the whole | To add energy. All text must still meet the size minimum in the widest view |
+| Counting number | A number runs up to its value while the mark it labels grows | The growth is data (§5), and the number is computed from the same progress as the mark | The mark does not grow. A number that spins up next to a static bar is decoration |
+| Visual identity | One palette, one typeface, consistent corner radius and stroke width, generous margins | Always | — |
+| Icons | A simple pictogram next to a name or in place of a dot | The icon is understood without a caption and one icon stands for one unit | A real logo or trademark, unless the user supplies it and has the right to use it. Use the name instead |
+| Emphasis in the takeaway | The key number or word is larger, bolder, or in the accent colour | The takeaway has one number or contrast that carries it | More than two emphasized words. Emphasis on everything is emphasis on nothing |
+
+Rules that apply to all of them:
+
+- **The end frame returns to full strength.** Nothing is dimmed, zoomed, or
+  mid-move during the hold. The poster image must read as a complete figure.
+- **Dimmed text is context, not content.** Words a viewer must read are at
+  full strength while their step's reading time runs.
+- **Polish never changes a number.** Check the end frame against the facts
+  again after adding any technique.
+- **When unsure, leave it out.** A plain animation of a clear result is better
+  than a lively one that a viewer misreads.
+
+Helpers: `motion.focus(t, spans, i)` and `motion.stagger(t, t0, i)` give the
+strength and the progress for item `i`; `motion.move(el, p, from, to)` carries
+an element between two states; `motion.mix(a, b, p)` blends two colours;
+`ease.back` overshoots. `motion_helpers.py` has `focus`, `stagger`, and
+`ease.back` for matplotlib scenes. A camera move is a `put` with `scale`, `x`,
+and `y` on one element that wraps the scene content.
 
 ---
 

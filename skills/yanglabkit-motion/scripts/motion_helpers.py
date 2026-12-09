@@ -40,6 +40,32 @@ class ease:
         p = clamp01(p)
         return 4 * p**3 if p < 0.5 else 1 - (-2 * p + 2) ** 3 / 2
 
+    @staticmethod
+    def back(p: float) -> float:
+        """Goes slightly past 1 and settles. For a label or marker that arrives, never for data."""
+        p = clamp01(p)
+        c = 1.70158
+        return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
+
+
+def stagger(t: float, t0: float, i: int, gap: float = 0.12, dur: float = 0.4) -> float:
+    """Progress of item i when items start one after another, gap seconds apart, from t0."""
+    return seg(t, t0 + i * gap, t0 + i * gap + dur)
+
+
+def focus(t: float, spans, i: int, dim: float = 0.4, fade: float = 0.3) -> float:
+    """Highlight and dim. spans[i] = (start, end) is the time item i is the one to look at.
+
+    Returns the strength (alpha) of item i at time t: 1 when it is lit or nothing
+    is lit, `dim` while another item is lit.
+    """
+    def lit(span):
+        a, b = span
+        return seg(t, a, a + fade) * (1 - seg(t, b, b + fade))
+
+    other = max((lit(sp) for j, sp in enumerate(spans) if j != i), default=0.0)
+    return lerp(1.0, dim, other * (1 - lit(spans[i])))
+
 
 @dataclass(frozen=True)
 class Step:

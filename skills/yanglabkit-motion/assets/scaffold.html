@@ -62,6 +62,17 @@ html, body { margin: 0; background: #e9e9e9; }
     inOut: (p) => { p = clamp01(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; },
     back: (p) => { p = clamp01(p); const c = 1.70158; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); },
   };
+  // Progress of item i when items start one after another: item i starts i * gap seconds after t0.
+  const stagger = (t, t0, i, gap = 0.12, dur = 0.4) => seg(t, t0 + i * gap, t0 + i * gap + dur);
+  // Highlight and dim. spans[i] = [from, to] is the time item i is the one to look at.
+  // Returns the strength of item i at time t: 1 when it is lit or nothing is lit, dim while another item is lit.
+  const focus = (t, spans, i, dim = 0.4, fade = 0.3) => {
+    const lit = ([a, b]) => seg(t, a, a + fade) * (1 - seg(t, b, b + fade));
+    let other = 0; spans.forEach((sp, j) => { if (j !== i) other = Math.max(other, lit(sp)); });
+    return lerp(1, dim, other * (1 - lit(spans[i])));
+  };
+  // Blend two '#rrggbb' colours: p = 0 gives a, p = 1 gives b.
+  const mix = (a, b, p) => { const n = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)); const x = n(a), y = n(b); return '#' + x.map((v, k) => Math.round(lerp(v, y[k], clamp01(p))).toString(16).padStart(2, '0')).join(''); };
   // Seeded random numbers in 0..1 (mulberry32). Same seed, same sequence.
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -99,6 +110,9 @@ html, body { margin: 0; background: #e9e9e9; }
     el.style.clipPath = p.clip === undefined ? '' : `inset(0 ${((1 - clamp01(p.clip)) * 100).toFixed(3)}% 0 0)`;
   };
   // Entrance: p is 0..1 (ease it first). Fades in while moving from an offset to its place.
+  // Carry one element from one state to another (object constancy): p = 0 is `from`, p = 1 is `to`.
+  // Each state may give x, y, scale and opacity. Ease p yourself.
+  const move = (sel, p, from = {}, to = {}) => { const v = (k, d) => lerp(from[k] ?? d, to[k] ?? d, p); put(sel, { x: v('x', 0), y: v('y', 0), scale: v('scale', 1), opacity: v('opacity', 1) }); };
   const enter = (sel, p, from = {}) => put(sel, { opacity: p, x: (1 - p) * (from.dx ?? 0), y: (1 - p) * (from.dy ?? 0), scale: lerp(from.scale ?? 1, 1, p) });
   // Draw a path from its start: p = 0 nothing, p = 1 the whole stroke.
   const stroke = (sel, p) => { const el = $(sel); if (!el) return; const len = el.getTotalLength(); el.style.strokeDasharray = `${len} ${len}`; el.style.strokeDashoffset = String(len * (1 - clamp01(p))); el.style.visibility = p > 0 ? 'visible' : 'hidden'; };
@@ -214,8 +228,8 @@ html, body { margin: 0; background: #e9e9e9; }
 
   window.motion = {
     W, H, fps: FPS, stage,
-    clamp01, seg, lerp, ease, rng, steps,
-    $, $$, h, s, put, enter, stroke, text,
+    clamp01, seg, lerp, ease, stagger, focus, mix, rng, steps,
+    $, $$, h, s, put, move, enter, stroke, text,
     scale, axis, linePath, lineUpTo,
     scene: start, seek, play, pause, audit,
     get duration() { return duration; },

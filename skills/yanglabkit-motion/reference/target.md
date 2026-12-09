@@ -47,9 +47,10 @@ M11 is checked from the scene source.
 - M14 `[judged]` Every number, date, and quoted text on screen matches the
   facts and their source, and every drawn amount is computed from the facts
   (counts drawn to scale)? → §2, §7
-- M15 `[judged]` Quantities move at a constant rate; only entrances are eased;
-  no movement is decoration; a chart is not animated into existence unless the
-  growth is the data? → §5
+- M15 `[judged]` Quantities move at a constant rate; only entrances and
+  non-data movement are eased; no overshoot, zoom, or spinning number on a
+  mark that carries data; no movement is decoration; a chart is not animated
+  into existence unless the growth is the data? → §5, §13
 - M16 `[judged]` Each step adds one new thing, and earlier data stays on
   screen where a comparison needs it? → §5
 - M17 `[judged]` The end frame alone gives the finding: the finished chart or
@@ -65,10 +66,16 @@ M11 is checked from the scene source.
   numbers and source? → §9
 - M22 `[judged]` The declared words of each step include every word a viewer
   must read in it, so M6 was not passed by under-counting? → §2
+- M25 `[judged]` Every polish technique in use meets its condition in the
+  §13 table (for example, object constancy only between states of the same
+  things), and nothing is dimmed, zoomed, or mid-move in the end frame? → §13
 - M23 `[advisory]` A first-time viewer could repeat the takeaway after one
   loop? → §1, §6
 - M24 `[advisory]` The pacing feels right at normal speed: neither rushed nor
   idle? → §8
+- M26 `[advisory]` The animation uses the polish that fits it (highlight and
+  dim for items explained in turn, stagger for groups, one consistent visual
+  identity), and no more than two or three techniques? → §13
 
 ## Target report (automated mode)
 
