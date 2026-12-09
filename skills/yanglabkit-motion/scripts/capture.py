@@ -227,7 +227,7 @@ def open_scene(path: Path, scale: float = 1.0):
         scene.close()
 
 
-def capture(scene_path: Path, out_dir: Path, scale: float = 1.0, fps: float | None = None) -> dict:
+def capture(scene_path: Path, out_dir: Path, scale: float = 2.0, fps: float | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("frame_*.png"):
         old.unlink()
@@ -258,7 +258,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("scene", type=Path, help="scene.html or scene.py")
     ap.add_argument("--out", type=Path, required=True, help="folder for the PNG frames")
-    ap.add_argument("--scale", type=float, default=1.0, help="pixel scale (2 gives a sharper MP4)")
+    ap.add_argument("--scale", type=float, default=2.0, help="pixels rendered per layout pixel; 2 (the default) stays sharp on high-density screens")
     ap.add_argument("--fps", type=float, default=None, help="override the scene's frame rate")
     args = ap.parse_args()
     meta = capture(args.scene, args.out, args.scale, args.fps)

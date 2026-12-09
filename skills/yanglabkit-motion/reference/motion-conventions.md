@@ -94,7 +94,9 @@ frame alone, and lets a reviewer jump to any moment.
 
 ## §4 Layout, type, colour
 
-- **Frame.** 1200 × 675 px (16:9) by default. Use 1080 × 1080 for a square
+- **Frame.** 1200 × 675 layout pixels (16:9) by default. The capture renders
+  it at twice that, 2400 × 1350 (see §9); all sizes in this file stay in
+  layout pixels. Use 1080 × 1080 for a square
   post. One animation has one size; a second size is a second layout, not a
   crop.
 - **Text sizes.** People see the animation at about half its size or less.
@@ -210,11 +212,19 @@ the two review images it writes. The script cannot see everything.
 
 | File | Use |
 |---|---|
-| `<stem>.mp4` | The default upload. Smaller and sharper than a GIF. Several platforms convert an uploaded GIF to video anyway. |
-| `<stem>.gif` | For places that need a GIF (a README, a slide, an email). 800 px wide at 15 frames per second by default. |
+| `<stem>.mp4` | The default upload. Smaller and sharper than a GIF. Several platforms convert an uploaded GIF to video anyway. 1920 px wide at most. |
+| `<stem>.gif` | For places that need a GIF (a README, a slide, an email). 1200 px wide at 15 frames per second by default. |
 | `<stem>.poster.png` | The end frame, for places that show no animation. |
 | `<stem>.encode.json` | Sizes and GIF settings, read by the check. |
 
+- **Sharpness.** The capture renders 2 pixels per layout pixel
+  (`--scale 2`, the default), and the GIF keeps 1200 of them across. A GIF
+  smaller than the area it is shown in is enlarged by the viewer and looks
+  soft, above all on a high-density screen. Never capture at `--scale 1` and
+  never set `--gif-width` below the width the animation will be shown at. A
+  GIF and an MP4 are pixel formats; no vector format plays on social
+  platforms. Where the page is yours (a project website, an HTML slide), embed
+  the scene HTML itself: it is vector and sharp at any size.
 - **Alt text.** Write `<stem>.alt.txt`: what the animation shows, step by
   step, with the numbers and the source. A screen-reader user gets the finding
   from it.
@@ -275,7 +285,8 @@ exists. It needs no browser.
 - **Start from `assets/scene.py`.** It defines `FACTS`, `S`, `setup()`, and
   `draw(t)`. `setup` builds the figure and every artist once and returns the
   figure. `draw(t)` sets data, visibility, and alpha on those artists.
-- **Frame size.** `figsize=(12, 6.75)` at `dpi=100` gives 1200 × 675 px. Write
+- **Frame size.** `figsize=(12, 6.75)` at `dpi=100` gives the 1200 × 675
+  layout; the capture saves it at twice the dpi. Write
   sizes in pixels times `PX` (0.72 points per pixel at dpi 100), so a size
   means the same in both backends.
 - **Place axes by hand** with `fig.add_axes([left, bottom, width, height])`.

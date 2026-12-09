@@ -5,7 +5,7 @@
 """Encode a folder of PNG frames into a GIF, an MP4, and a poster image.
 
 Usage:
-  uv run encode.py FRAMES_DIR --out STEM [--gif-width 800] [--gif-fps 15]
+  uv run encode.py FRAMES_DIR --out STEM [--gif-width 1200] [--mp4-width 1920] [--gif-fps 15]
 
 Writes STEM.gif, STEM.mp4, STEM.poster.png (the end frame) and STEM.encode.json
 (sizes and GIF settings, read by check.py).
@@ -33,7 +33,7 @@ def size_mb(p: Path) -> float:
     return p.stat().st_size / 1e6
 
 
-def encode(frames_dir: Path, stem: Path, gif_width: int, gif_fps: float, gif: bool = True, mp4: bool = True) -> dict:
+def encode(frames_dir: Path, stem: Path, gif_width: int, gif_fps: float, gif: bool = True, mp4: bool = True, mp4_width: int = 1920) -> dict:
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg is not installed (macOS: brew install ffmpeg)")
     meta = json.loads((frames_dir / "meta.json").read_text())
@@ -54,7 +54,7 @@ def encode(frames_dir: Path, stem: Path, gif_width: int, gif_fps: float, gif: bo
             "ffmpeg", "-y", "-loglevel", "error", "-framerate", f"{fps:g}",
             "-i", str(frames_dir / "frame_%05d.png"),
             # H.264 needs even dimensions; yuv420p plays everywhere.
-            "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
+            "-vf", f"scale='min({mp4_width},iw)':-2:flags=lanczos",
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-movflags", "+faststart",
             str(target),
         ])
@@ -96,12 +96,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("frames", type=Path, help="folder written by capture.py")
     ap.add_argument("--out", type=Path, required=True, help="output path without extension")
-    ap.add_argument("--gif-width", type=int, default=800)
+    ap.add_argument("--gif-width", type=int, default=1200)
+    ap.add_argument("--mp4-width", type=int, default=1920, help="largest MP4 width; frames are never enlarged")
     ap.add_argument("--gif-fps", type=float, default=15)
     ap.add_argument("--no-gif", action="store_true")
     ap.add_argument("--no-mp4", action="store_true")
     args = ap.parse_args()
-    out = encode(args.frames, args.out, args.gif_width, args.gif_fps, not args.no_gif, not args.no_mp4)
+    out = encode(args.frames, args.out, args.gif_width, args.gif_fps, not args.no_gif, not args.no_mp4, args.mp4_width)
     for key in ("gif", "mp4", "poster"):
         if key in out:
             extra = f", {out['gif_fps']:g} fps, {out['gif_width']} px wide, {out['gif_encoder']}" if key == "gif" else ""

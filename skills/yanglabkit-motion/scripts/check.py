@@ -260,7 +260,9 @@ def main() -> None:
             picks.append((label, t, idx))
     sheet, third = Path(str(args.out) + ".sheet.png"), Path(str(args.out) + ".third.png")
     contact_sheet(frames, picks, sheet)
-    last.resize((max(1, last.width // 3), max(1, last.height // 3)), Image.LANCZOS).save(third)
+    # One third of the layout size (not of the rendered pixels), about what a phone shows.
+    div = 3 * scale
+    last.resize((max(1, round(last.width / div)), max(1, round(last.height / div))), Image.LANCZOS).save(third)
 
     for r in results:
         print(f"{r['id']} {'pass' if r['pass'] else 'FAIL'} — {r['evidence']}")
