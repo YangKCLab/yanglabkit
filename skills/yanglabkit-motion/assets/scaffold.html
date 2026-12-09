@@ -12,26 +12,40 @@ html, body { margin: 0; background: #e9e9e9; }
   background: var(--ground); color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  /* Colour roles. Replace the values with a palette from yanglabkit-scicolor. */
-  --ground: #ffffff;   /* background */
-  --ink: #1a1a1a;      /* text and axes */
-  --muted: #5f6368;    /* secondary text, context */
-  --accent: #0072b2;   /* the one thing to look at */
-  --second: #d55e00;   /* a second group, only when two groups are compared */
 }
+/* Named styles (method §15). A skin sets the ground, ink and line weight; a palette sets the data colours
+   --c1 to --c6. Choose them with data-skin and data-palette on #stage. The same values are in
+   scripts/motion_helpers.py. A project palette overrides them from the scene's own CSS: #stage { --c1: …; } */
+:where(#stage) { --ground: #ffffff; --ink: #1a1a1a; --muted: #5f6368; --rule: #d0d3d6; --panel: #f3f4f5; --stroke: 2px; --radius: 2px; --title-weight: 700; --c1: #0071b2; --c2: #d55e00;
+  --accent: var(--c1);  /* the one thing to look at */
+  --second: var(--c2);  /* a second group, only when two groups are compared */ }
+:where(#stage[data-skin="paper"]) { --ground: #faf7f0; --ink: #1f1d1a; --muted: #5e5a52; --rule: #d8d2c4; --panel: #ffffff; --stroke: 2px; --radius: 4px; --title-weight: 700; }
+:where(#stage[data-skin="slate"]) { --ground: #15212b; --ink: #f1f4f6; --muted: #a7b3bd; --rule: #3a4a57; --panel: #1e2d3a; --stroke: 2.5px; --radius: 4px; --title-weight: 700; }
+:where(#stage[data-skin="poster"]) { --ground: #ffffff; --ink: #0d0d0d; --muted: #4d4d4d; --rule: #0d0d0d; --panel: #f0f0f0; --stroke: 4px; --radius: 0px; --title-weight: 800; }
+:where(#stage[data-palette="pair"]) { --c1: #0071b2; --c2: #d55e00; }
+:where(#stage[data-palette="highlight"]) { --c1: #d55e00; --c2: #8a8a8a; }
+:where(#stage[data-palette="categorical"]) { --c1: #0071b2; --c2: #d55e00; --c3: #009e73; --c4: #cc79a7; --c5: #e69f00; --c6: #56b4e9; }
+:where(#stage[data-palette="sequential"]) { --c1: #011959; --c2: #1c5a62; --c3: #687b3e; --c4: #d29343; --c5: #fdb7bc; }
+:where(#stage[data-palette="diverging"]) { --c1: #033e7d; --c2: #71a8c4; --c3: #d39774; --c4: #8b2706; }
+:where(#stage[data-skin="slate"][data-palette="pair"]), :where(#stage[data-skin="slate"]:not([data-palette])) { --c1: #56b4e9; --c2: #e69f00; }
+:where(#stage[data-skin="slate"][data-palette="highlight"]) { --c1: #e69f00; --c2: #7f8b96; }
+:where(#stage[data-skin="slate"][data-palette="categorical"]) { --c1: #56b4e9; --c2: #e69f00; --c3: #009e73; --c4: #cc79a7; --c5: #f0e442; --c6: #d55e00; }
+:where(#stage[data-skin="slate"][data-palette="sequential"]) { --c1: #3c6d56; --c2: #9d892b; --c3: #d29343; --c4: #f8a17b; --c5: #faccfa; }
+:where(#stage[data-skin="slate"][data-palette="diverging"]) { --c1: #71a8c4; --c2: #c9dde7; --c3: #eacebd; --c4: #d39774; }
 #stage, #stage * { box-sizing: border-box; animation: none !important; transition: none !important; }
 #stage > svg { position: absolute; left: 0; top: 0; overflow: visible; }
 #stage svg text { fill: var(--ink); }
 #motion-bar { width: 1200px; display: flex; gap: 12px; align-items: center; padding: 8px 4px; font: 14px ui-monospace, Menlo, monospace; }
 #motion-bar input { flex: 1; }
 /* ---- scene:style — the scene's own CSS goes below ---- */
-.title { position: absolute; left: 60px; top: 48px; right: 60px; margin: 0; font-size: 40px; font-weight: 700; line-height: 1.2; }
+.title { position: absolute; left: 60px; top: 48px; right: 60px; margin: 0; font-size: 40px; font-weight: var(--title-weight); line-height: 1.2; }
 .note { position: absolute; left: 60px; bottom: 28px; margin: 0; font-size: 18px; color: var(--muted); }
 </style>
 </head>
 <body>
 <!-- data-width / data-height: frame size in px. data-fps: capture rate. -->
-<div id="stage" data-width="1200" data-height="675" data-fps="30">
+<!-- data-skin: plain, paper, slate or poster. data-palette: pair, highlight, categorical, sequential or diverging (§15). -->
+<div id="stage" data-width="1200" data-height="675" data-fps="30" data-skin="plain" data-palette="pair">
 <!-- scene:markup — static elements of the scene go below -->
 <h1 class="title" id="title">Replace this title with the viewer's question</h1>
 <svg id="chart" width="1200" height="675" viewBox="0 0 1200 675"></svg>
@@ -46,6 +60,11 @@ html, body { margin: 0; background: #e9e9e9; }
   const W = Number(stage.dataset.width), H = Number(stage.dataset.height);
   const FPS = Number(stage.dataset.fps) || 30;
   stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  // A style named in the address (?skin=slate&palette=pair) replaces the scene's own: sample.py uses this.
+  const query = new URLSearchParams(location.search);
+  for (const key of ['skin', 'palette']) if (query.get(key)) stage.dataset[key] = query.get(key);
+  // The value of a colour role or token of the style in use, for example color('accent') or color('c3').
+  const color = (name) => getComputedStyle(stage).getPropertyValue('--' + name).trim();
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   // A frame must depend on t only, so the unseeded random source is closed.
@@ -228,10 +247,12 @@ html, body { margin: 0; background: #e9e9e9; }
 
   window.motion = {
     W, H, fps: FPS, stage,
-    clamp01, seg, lerp, ease, stagger, focus, mix, rng, steps,
+    clamp01, seg, lerp, ease, stagger, focus, mix, color, rng, steps,
     $, $$, h, s, put, move, enter, stroke, text,
     scale, axis, linePath, lineUpTo,
     scene: start, seek, play, pause, audit,
+    get skin() { return stage.dataset.skin || 'plain'; },
+    get palette() { return stage.dataset.palette || 'pair'; },
     get duration() { return duration; },
     get stepList() { return stepList.map((x) => ({ name: x.name, t0: x.t0, t1: x.t1, words: x.words })); },
   };
@@ -261,7 +282,7 @@ html, body { margin: 0; background: #e9e9e9; }
       const x = M.scale([0, 1], [160, 1040]);
       this.x = x;
       M.axis('#chart', { side: 'bottom', scale: x, at: 430, ticks: [0, 0.25, 0.5, 0.75, 1], format: (v) => Math.round(v * 100) + '%' });
-      this.bar = M.s('rect', { x: x(0), y: 330, width: 0, height: 80, fill: 'var(--accent)' }, '#chart');
+      this.bar = M.s('rect', { x: x(0), y: 330, width: 0, height: 80, rx: M.color('radius').replace('px', ''), fill: 'var(--accent)' }, '#chart');
       this.label = M.s('text', { x: x(0), y: 310, 'font-size': 34, 'font-weight': 700, text: '' }, '#chart');
     },
     // 4. Draw time t. Compute from t only: no stored state, no clock.

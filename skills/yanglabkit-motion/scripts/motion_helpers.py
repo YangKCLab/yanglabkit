@@ -6,7 +6,9 @@ backends. Every function is pure: the same input always gives the same output.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 
 def clamp01(v: float) -> float:
@@ -141,3 +143,59 @@ def line_up_to(xs, ys, p: float):
             out_y.append(lerp(ys[i - 1], ys[i], k))
         break
     return out_x, out_y
+
+
+# ---------------------------------------------------------------- named styles
+# A style is a skin (ground, ink, line weight) plus a palette (the data colours).
+# The same names and values are in the kit styles of assets/scaffold.html: change both.
+# Palette colours are members of yanglabkit-scicolor schemes (Okabe-Ito, batlow 10, vik 10).
+
+SKINS = {
+    #          ground     ink        muted      rule       panel      stroke radius title weight, dark ground
+    "plain":  ("#ffffff", "#1a1a1a", "#5f6368", "#d0d3d6", "#f3f4f5", 2.0, 2, 700, False),
+    "paper":  ("#faf7f0", "#1f1d1a", "#5e5a52", "#d8d2c4", "#ffffff", 2.0, 4, 700, False),
+    "slate":  ("#15212b", "#f1f4f6", "#a7b3bd", "#3a4a57", "#1e2d3a", 2.5, 4, 700, True),
+    "poster": ("#ffffff", "#0d0d0d", "#4d4d4d", "#0d0d0d", "#f0f0f0", 4.0, 0, 800, False),
+}
+
+PALETTES = {
+    # name: (colours on a light ground, colours on a dark ground)
+    "pair": (["#0071b2", "#d55e00"], ["#56b4e9", "#e69f00"]),
+    "highlight": (["#d55e00", "#8a8a8a"], ["#e69f00", "#7f8b96"]),
+    "categorical": (
+        ["#0071b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9"],
+        ["#56b4e9", "#e69f00", "#009e73", "#cc79a7", "#f0e442", "#d55e00"],
+    ),
+    "sequential": (
+        ["#011959", "#1c5a62", "#687b3e", "#d29343", "#fdb7bc"],
+        ["#3c6d56", "#9d892b", "#d29343", "#f8a17b", "#faccfa"],
+    ),
+    "diverging": (
+        ["#033e7d", "#71a8c4", "#d39774", "#8b2706"],
+        ["#71a8c4", "#c9dde7", "#eacebd", "#d39774"],
+    ),
+}
+
+
+def style(skin: str = "plain", palette: str = "pair") -> SimpleNamespace:
+    """The colours and weights of a named style.
+
+    Returns ground, ink, muted, rule, panel, stroke, radius, title_weight, dark,
+    colors (the palette for this ground), accent (colors[0]) and second (colors[1]).
+    capture.py and sample.py can override both names (--skin, --palette) through
+    the MOTION_SKIN and MOTION_PALETTE environment variables, so a scene that
+    takes every colour from style() can be rendered in another style unchanged.
+    """
+    skin = os.environ.get("MOTION_SKIN") or skin
+    palette = os.environ.get("MOTION_PALETTE") or palette
+    if skin not in SKINS:
+        raise ValueError(f"unknown skin {skin!r}: use one of {', '.join(SKINS)}")
+    if palette not in PALETTES:
+        raise ValueError(f"unknown palette {palette!r}: use one of {', '.join(PALETTES)}")
+    ground, ink, muted, rule, panel, stroke, radius, weight, dark = SKINS[skin]
+    colors = list(PALETTES[palette][1 if dark else 0])
+    return SimpleNamespace(
+        skin=skin, palette=palette, ground=ground, ink=ink, muted=muted, rule=rule, panel=panel,
+        stroke=stroke, radius=radius, title_weight=weight, dark=dark,
+        colors=colors, accent=colors[0], second=colors[1],
+    )

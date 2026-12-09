@@ -9,7 +9,7 @@ The backend follows the scene file:
   scene.py    matplotlib scene with setup() and draw(t)
 
 Usage:
-  uv run capture.py SCENE --out FRAMES_DIR [--scale 1] [--fps N]
+  uv run capture.py SCENE --out FRAMES_DIR [--scale 1] [--fps N] [--skin NAME] [--palette NAME]
 
 First use of the HTML backend on a machine:
   uv run --with playwright playwright install chromium
@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -41,7 +42,7 @@ def frame_times(duration: float, fps: float) -> list[float]:
 class HtmlScene:
     backend = "html"
 
-    def __init__(self, path: Path, scale: float = 1.0):
+    def __init__(self, path: Path, scale: float = 1.0, skin: str | None = None, palette: str | None = None):
         from playwright.sync_api import sync_playwright
 
         self.path = path
@@ -73,7 +74,9 @@ class HtmlScene:
         self.page = context.new_page()
         self.errors: list[str] = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
-        self.page.goto(path.resolve().as_uri() + "#still")
+        # A style override goes in the address; the kit reads it before the scene is built.
+        query = "&".join(f"{k}={v}" for k, v in (("skin", skin), ("palette", palette)) if v)
+        self.page.goto(path.resolve().as_uri() + (f"?{query}" if query else "") + "#still")
         try:
             self.page.wait_for_function("window.motion && window.motion.duration > 0", timeout=10000)
         except Exception:
@@ -83,8 +86,10 @@ class HtmlScene:
             )
         self.page.evaluate("document.fonts.ready")
         info = self.page.evaluate(
-            "({w: motion.W, h: motion.H, fps: motion.fps, duration: motion.duration, steps: motion.stepList})"
+            "({w: motion.W, h: motion.H, fps: motion.fps, duration: motion.duration, steps: motion.stepList,"
+            " skin: motion.skin || null, palette: motion.palette || null})"
         )
+        self.skin, self.palette = info["skin"], info["palette"]
         self.width, self.height = int(info["w"]), int(info["h"])
         self.fps, self.duration, self.steps = float(info["fps"]), float(info["duration"]), info["steps"]
         self.scale = scale
@@ -124,11 +129,17 @@ class HtmlScene:
 class MplScene:
     backend = "matplotlib"
 
-    def __init__(self, path: Path, scale: float = 1.0):
+    def __init__(self, path: Path, scale: float = 1.0, skin: str | None = None, palette: str | None = None):
         import matplotlib
 
         matplotlib.use("Agg")
         self.path = path
+        # motion_helpers.style() reads these, so the override reaches a scene that uses it.
+        for key, value in (("MOTION_SKIN", skin), ("MOTION_PALETTE", palette)):
+            if value:
+                os.environ[key] = value
+            else:
+                os.environ.pop(key, None)
         sys.path.insert(0, str(SCRIPTS_DIR))
         sys.path.insert(0, str(path.resolve().parent))
         spec = importlib.util.spec_from_file_location("motion_scene", path)
@@ -138,6 +149,8 @@ class MplScene:
             if not hasattr(mod, name):
                 raise SystemExit(f"{path.name} must define {name} (see assets/scene.py)")
         self.mod = mod
+        used = getattr(mod, "ST", None)
+        self.skin, self.palette = getattr(used, "skin", None), getattr(used, "palette", None)
         self.fig = mod.setup()
         self.scale = scale
         self.fps = float(getattr(mod, "FPS", 30))
@@ -213,12 +226,12 @@ class MplScene:
 
 
 @contextmanager
-def open_scene(path: Path, scale: float = 1.0):
+def open_scene(path: Path, scale: float = 1.0, skin: str | None = None, palette: str | None = None):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
-        scene = HtmlScene(path, scale)
+        scene = HtmlScene(path, scale, skin, palette)
     elif suffix == ".py":
-        scene = MplScene(path, scale)
+        scene = MplScene(path, scale, skin, palette)
     else:
         raise SystemExit(f"Unknown scene type {suffix!r}: use .html or .py")
     try:
@@ -227,11 +240,12 @@ def open_scene(path: Path, scale: float = 1.0):
         scene.close()
 
 
-def capture(scene_path: Path, out_dir: Path, scale: float = 2.0, fps: float | None = None) -> dict:
+def capture(scene_path: Path, out_dir: Path, scale: float = 2.0, fps: float | None = None,
+            skin: str | None = None, palette: str | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("frame_*.png"):
         old.unlink()
-    with open_scene(scene_path, scale) as scene:
+    with open_scene(scene_path, scale, skin, palette) as scene:
         use_fps = fps or scene.fps
         times = frame_times(scene.duration, use_fps)
         for i, t in enumerate(times):
@@ -248,6 +262,9 @@ def capture(scene_path: Path, out_dir: Path, scale: float = 2.0, fps: float | No
             "duration": scene.duration,
             "frames": len(times),
             "steps": scene.steps,
+            "skin": scene.skin,
+            "palette": scene.palette,
+            "style_override": {"skin": skin, "palette": palette},
             "blocked_requests": scene.blocked,
         }
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
@@ -260,8 +277,10 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True, help="folder for the PNG frames")
     ap.add_argument("--scale", type=float, default=2.0, help="pixels rendered per layout pixel; 2 (the default) stays sharp on high-density screens")
     ap.add_argument("--fps", type=float, default=None, help="override the scene's frame rate")
+    ap.add_argument("--skin", default=None, help="render in this skin in place of the scene's own (plain, paper, slate, poster)")
+    ap.add_argument("--palette", default=None, help="render with this palette in place of the scene's own")
     args = ap.parse_args()
-    meta = capture(args.scene, args.out, args.scale, args.fps)
+    meta = capture(args.scene, args.out, args.scale, args.fps, args.skin, args.palette)
     print(
         f"{meta['frames']} frames, {meta['width']}x{meta['height']}, "
         f"{meta['duration']:.2f} s at {meta['fps']:g} fps ({meta['backend']}) -> {args.out}"

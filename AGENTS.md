@@ -175,16 +175,17 @@ charts with existing plotting code.
   `uv`, `ffmpeg`; optional `gifski` and `gifsicle`; Chromium for Playwright
   for the HTML backend only.
 - **File roles:**
-  - `SKILL.md` — the always-loaded orchestrator: requirements, the six-step
+  - `SKILL.md` — the always-loaded orchestrator: requirements, the seven-step
     workflow (brief and plan by the Q&A or the automatic route, backend,
-    scene, render, check, deliver), and the
+    sample frame, motion, render, check, deliver), and the
     invariants.
-  - `reference/motion-conventions.md` — solely owns the method, §1–§14:
+  - `reference/motion-conventions.md` — solely owns the method, §1–§15:
     message, plan, the frame contract, layout and type, motion, first and end
     frame, honesty, review, export, the two backends, backend choice, and the
     polish techniques with the condition for each, and the two routes to
-    the brief (Q&A and automatic).
-  - `reference/target.md` — the acceptance spec: items `M1`–`M27`, tiered,
+    the brief (Q&A and automatic), and the named skins and palettes with
+    the sample-frame step.
+  - `reference/target.md` — the acceptance spec: items `M1`–`M28`, tiered,
     each citing its section. `scripts/check.py` decides `M1`–`M10`.
   - `assets/scaffold.html` — the HTML scene template. It has three scene
     slots and a kit block (`window.motion`: steps, state setters, SVG chart
@@ -200,11 +201,15 @@ charts with existing plotting code.
     and audit text.
   - `scripts/encode.py` — frames to MP4, GIF, and poster image (ffmpeg;
     gifski and gifsicle when present).
+  - `scripts/sample.py` — renders one still of a scene in one or several
+    named styles, side by side, for the sample-frame step.
   - `scripts/check.py` — the mechanical checks, the contact sheet, and the
     third-size image.
   - `scripts/motion_helpers.py` — timing helpers for matplotlib scenes; they
     mirror the kit's `steps`, `seg`, `lerp`, `ease`, `stagger`, `focus`, and
-    `lineUpTo`.
+    `lineUpTo`. They also hold the style tables (`SKINS`, `PALETTES`, `style()`),
+    which mirror the `:where(#stage…)` rules in the kit styles of
+    `scaffold.html`.
 - **Keep the two backends in step.** The step model, the audit fields
   (`text`, `note`, `opacity`, `fontSize`, `contrast`, `box`), and the timing
   helpers exist in both `scaffold.html` and the Python files. Change them
@@ -289,7 +294,7 @@ the same commit, and never re-duplicate item text between them.
 
 **Rollout status:** all four domain skills have `reference/target.md`
 (figures F1–F19, writing W0.1–W3.5, WT1–WT2, WD1–WD2, WK1–WK4, scicolor C1–C10,
-motion M1–M27); `yanglabkit-goalrun`
+motion M1–M28); `yanglabkit-goalrun`
 consumes them. A new skill becomes automatable by adding only its target.
 
 ## Evaluation tasks

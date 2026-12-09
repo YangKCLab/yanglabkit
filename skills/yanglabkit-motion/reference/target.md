@@ -36,9 +36,9 @@ M11 is checked from the scene source.
   overlap? → §4
 - M10 `[mechanical]` The GIF, MP4, poster image, and alt text exist; the GIF
   is within the size, frame-count, and pixel limits? → §9
-- M11 `[mechanical]` Every colour comes from the project's own palette or
-  from `yanglabkit-scicolor`, with no rainbow or jet, and each colour has one
-  meaning? → §4
+- M11 `[mechanical]` Every colour comes from the project's own palette, a
+  named skin and palette of §15, or `yanglabkit-scicolor`, with no rainbow or jet, and each colour has one
+  meaning? → §4, §15
 - M12 `[judged]` The animation answers one question, and that question and its
   one-line answer are written at the top of the plan? → §1
 - M13 `[judged]` The first frame shows the title or question; and the opening
@@ -72,6 +72,10 @@ M11 is checked from the scene source.
 - M27 `[judged]` The plan has a "Choices" list that marks each design choice
   as given by the user or assumed by the agent; the animation follows every
   given choice; and no number, date, or quotation was assumed? → §14
+- M28 `[judged]` The look was agreed on a sample frame before the motion was
+  written (in an unattended run: the style is recorded in the plan as
+  assumed), and the finished end frame keeps that ground, palette, type, and
+  layout, or the delivery note says what changed and why? → §15
 - M23 `[advisory]` A first-time viewer could repeat the takeaway after one
   loop? → §1, §6
 - M24 `[advisory]` The pacing feels right at normal speed: neither rushed nor

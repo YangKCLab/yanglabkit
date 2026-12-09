@@ -24,7 +24,7 @@ every number on screen is computed from one set of facts.
 
 The skill reads `reference/motion-conventions.md` (the method) and
 `reference/target.md` (the acceptance spec). Unlike the other yanglabkit
-skills, it ships code: two scene templates in `assets/` and three scripts in
+skills, it ships code: two scene templates in `assets/` and four scripts in
 `scripts/`.
 
 ## When to Use
@@ -64,15 +64,28 @@ folder, never inside `<skill>`.
    In both routes, write the question, its one-line answer, the "Choices"
    list (each choice marked given or assumed), the facts with their sources,
    and the table of steps with seconds and new words. Show the plan to the
-   user and wait for agreement before building.
+   user and wait for agreement. On the automatic route, show the plan together
+   with the sample frame of step 3.
 2. **Choose the backend (§12).** The user's choice wins. Otherwise HTML for a
    study design and matplotlib for a result chart with existing plotting code.
    State the choice.
-3. **Write the scene.** Copy `assets/scaffold.html` (§10) or `assets/scene.py`
-   (§11) and fill it in, following §3 to §7. Then add the polish techniques
-   of §13 whose conditions hold (highlight and dim, stagger, object
-   constancy, emphasis), two or three at most.
-4. **Render and encode.**
+3. **Sample frame (§15).** Copy `assets/scaffold.html` (§10) or
+   `assets/scene.py` (§11) and build the scene until its end frame is
+   complete. Choose a skin (`plain`, `paper`, `slate`, `poster`) and a palette
+   (`pair`, `highlight`, `categorical`, `sequential`, `diverging`), unless the
+   project has its own palette. Render the still:
+
+   ```
+   uv run <skill>/scripts/sample.py scene.html --out out/<name>.sample.png --skins plain,paper,slate
+   ```
+
+   Q&A route: show two or three styles side by side and wait for the user's
+   choice. Automatic route: show one sample frame together with the plan of
+   step 1, in one stop.
+4. **Write the motion.** Fill in the rest of the scene, following §3 to §7.
+   Then add the polish techniques of §13 whose conditions hold (highlight and
+   dim, stagger, object constancy, emphasis), two or three at most.
+5. **Render and encode.**
 
    ```
    uv run <skill>/scripts/capture.py scene.html --out frames
@@ -80,16 +93,16 @@ folder, never inside `<skill>`.
    ```
 
    Then write the alt text to `out/<name>.alt.txt` (§9).
-5. **Check and review (§8).**
+6. **Check and review (§8).**
 
    ```
    uv run <skill>/scripts/check.py scene.html --frames frames --out out/<name>
    ```
 
-   Fix what fails and run steps 4 and 5 again. Then look at
+   Fix what fails and run steps 5 and 6 again. Then look at
    `out/<name>.sheet.png` and `out/<name>.third.png`, and go through the
    judged items of `reference/target.md`.
-6. **Deliver.** Give the user the GIF, MP4, poster image, alt text, and scene
+7. **Deliver.** Give the user the GIF, MP4, poster image, alt text, and scene
    source. Report what the check measured, which frames you looked at, and
    what the user still needs to judge.
 
@@ -111,8 +124,9 @@ folder, never inside `<skill>`.
   for at least 2 seconds. No fade-out and no reverse playback.
 - **Text is at least 24 px (small print 16 px) on a 1200 px frame,** with
   4.5:1 contrast.
-- **Colours come from the project's palette or from `yanglabkit-scicolor`.**
-  Never rainbow or jet. Never a pie chart.
+- **Colours come from the project's palette, a named style of §15, or
+  `yanglabkit-scicolor`,** and the scene takes them from the style tokens, not
+  from typed hex codes. Never rainbow or jet. Never a pie chart.
 - **Leave the kit block of the scaffold unchanged.**
 - **Outputs stay local.** Never post, upload, or commit an animation to a
   public place unless the user asks. Results may be unpublished.
@@ -122,12 +136,13 @@ folder, never inside `<skill>`.
 Handled by the sibling `yanglabkit-goalrun` skill (explicit opt-in only),
 which iterates an animation against `reference/target.md` and writes the
 target report. It always takes the automatic route of §14 and asks no
-questions. This skill's own workflow is interactive in both routes: it stops
-for the user's agreement on the plan in step 1 and ends at step 6.
+questions and shows no sample frame. This skill's own workflow is interactive
+in both routes: it stops for the user's agreement on the plan and the sample
+frame, and ends at step 7.
 
 ## Cross-skill
 
 - Colour choices defer to `yanglabkit-scicolor`, unless the project already
-  has a palette.
+  has a palette. The named palettes of §15 are members of scicolor schemes.
 - Chart styling follows `yanglabkit-figures`, with the three exceptions listed
   in §4 of the method.

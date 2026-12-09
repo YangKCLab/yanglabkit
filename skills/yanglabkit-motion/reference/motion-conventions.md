@@ -122,8 +122,9 @@ frame alone, and lets a reviewer jump to any moment.
   when two groups are compared. One colour means one thing for the whole
   animation.
 - **Where the colours come from.** If the project already has a palette (its
-  website, its paper figures), use it, so the animation matches. Otherwise take
-  every colour from `yanglabkit-scicolor`. Never rainbow or jet.
+  website, its paper figures), use it, so the animation matches. Otherwise use
+  a named skin and palette of §15, or take the colours from
+  `yanglabkit-scicolor`. Never rainbow or jet.
 - **Encode groups twice.** Two series differ by more than colour: line style,
   marker shape, or a direct label.
 - **Label directly.** Put the series name next to the line or bar. A legend
@@ -268,6 +269,7 @@ control matters. It needs Playwright with Chromium (one-time
   | Elements | `$`, `$$`, `h(html)`, `s(tag, attrs, parent)` for SVG, `text(el, value)` |
   | State | `put(el, {opacity, x, y, scale, rotate, clip})`, `enter(el, p, {dx, dy, scale})`, `move(el, p, from, to)`, `stroke(path, p)` |
   | Polish (§13) | `stagger(t, t0, i, gap, dur)`, `focus(t, spans, i, dim)`, `mix(colourA, colourB, p)`, `ease.back` |
+  | Style (§15) | `color(token)`, `skin`, `palette` |
   | Charts | `scale(domain, range)` with `.ticks(n)`, `axis(parent, {side, scale, at, ticks, format, grid})`, `linePath(points)`, `lineUpTo(points, p)` |
 
 - **`put` writes the whole state** of an element each time. A property left
@@ -312,8 +314,8 @@ exists. It needs no browser.
   `set_text`, `set_width`. Do not call `ax.clear()` or create artists in
   `draw`.
 - **Helpers** come from `scripts/motion_helpers.py`: `steps`, `seg`, `lerp`,
-  `ease`, `stagger`, `focus`, and `line_up_to(xs, ys, p)`. The capture script puts that folder on
-  the import path.
+  `ease`, `stagger`, `focus`, `line_up_to(xs, ys, p)`, and `style(skin, palette)`
+  (§15). The capture script puts that folder on the import path.
 - **Mark small print** with `gid="note"` on the text artist.
 - **Fonts.** Set a font stack that exists on the machine. The same scene can
   look slightly different on another machine with other fonts.
@@ -375,7 +377,8 @@ and `y` on one element that wraps the scene content.
 The plan of §2 rests on choices: the question, the audience, what to show,
 what to cut, how the takeaway is worded, how it looks. There are two routes to
 those choices. Both end in the same plan, and both show the plan to the user
-before any scene code is written.
+before the motion is written. The look is then agreed on one sample frame
+(§15).
 
 | Route | Who decides | Use it when |
 |---|---|---|
@@ -398,7 +401,7 @@ each; the automatic route takes the default.
 | 4 | Kind and concrete case | Show the design, the result, or both? Which single case stands for the design? | §1: the result if one chart carries the claim; the design if the method is the news. The case is the first real example in the materials. |
 | 5 | Keep and cut | Which comparison or qualification must stay? What can go? | Keep the qualification that keeps the answer true; cut in the order of §1. |
 | 6 | Takeaway wording | How strongly should the takeaway state the finding? | The authors' own wording, shortened. Never stronger than the source. |
-| 7 | Look | Is there a palette, a figure, or a site to match? Plain, or with more polish? | The project's palette if it has one, otherwise `yanglabkit-scicolor` (§4); two or three polish techniques whose conditions hold (§13). |
+| 7 | Look | Is there a palette, a figure, or a site to match? If not: which skin and palette (§15)? Plain, or with more polish? | The project's palette if it has one. Otherwise the skin that fits the place of row 3 (`plain` for a paper thread or README, `slate` for a dark talk, `poster` for a phone feed), and the palette that fits the data (§15); two or three polish techniques whose conditions hold (§13). The sample frame of §15 settles it. |
 | 8 | Format | Length, frame shape, language, backend? | The shortest row of the §1 table that fits; 1200 × 675; the language of the source; backend by §12. |
 | 9 | Sharing | Are the results public? | Treat them as unpublished: outputs stay local. |
 
@@ -436,6 +439,113 @@ marked *given* (the user said it, in the request or in an answer) or *assumed*
 (the agent took the default, with the reason in a few words). The user can
 then correct an assumption in one reply. A *given* choice is binding: the
 finished animation follows it, or the delivery note says why it could not.
+
+## §15 Named styles and the sample frame
+
+A style is two choices: a **skin** (the ground, the ink, the weight of lines
+and type) and a **palette** (the colours that carry data). Both have names, so
+the user can choose one in a word and the agent can render the same scene in
+another style without rewriting it.
+
+**Order of precedence.** A project that already has a palette or a house style
+(its website, its paper figures, a lab template) uses that, as §4 says. The
+named styles are for the case with no such source, and for the parts a project
+palette does not cover.
+
+**Skins.**
+
+| Skin | Looks like | Use it for |
+|---|---|---|
+| `plain` (default) | White ground, near-black ink, thin lines. The look of a journal figure. | A paper thread, a README, a result chart that sits next to the paper's own figures. |
+| `paper` | Warm off-white ground, soft black ink. | A post or essay for a general audience; long reading on a bright screen. |
+| `slate` | Dark blue-grey ground, light ink, lighter data colours. | A talk in a dark room; a slide deck or a site with a dark theme. |
+| `poster` | White ground, black ink, heavy title, thick lines, square corners. | A phone feed or outreach, where the frame is seen very small. Few marks, large. |
+
+A skin sets these tokens: `ground`, `ink`, `muted`, `rule` (dividers and
+outlines), `panel` (a box behind a group), `stroke` (line weight), `radius`
+(corner radius), and `title-weight`. Draw lines, boxes, and titles from the
+tokens, so that a change of skin changes all of them.
+
+**Palettes.** Every colour is a member of a `yanglabkit-scicolor` scheme that
+is safe for colour-vision deficiency. Each palette has a second set of
+members for the dark ground of `slate`, chosen by the skin.
+
+| Palette | Colours | Use it for | From |
+|---|---|---|---|
+| `pair` (default) | 2: blue, vermilion | Two groups compared; or one accent (`c1`) | Okabe–Ito |
+| `highlight` | 2: vermilion, grey | One thing to look at among context | Okabe–Ito + neutral |
+| `categorical` | 6 | Three to six groups with no order | Okabe–Ito |
+| `sequential` | 5, dark to light | Ordered levels of one quantity | batlow |
+| `diverging` | 4: two blues, two red-browns | Values on two sides of a midpoint; draw the midpoint in `muted` | vik |
+
+Rules for both:
+
+- **Data colours are for marks.** On a light ground only the blue of `pair`
+  and `categorical`, and the dark ends of `sequential` and `diverging`, reach
+  4.5:1 as text. Write labels in `ink` next to the mark, or use a data colour
+  for text only at 40 px or more where it reaches 3:1. The check (M8) measures
+  it.
+- **Order has meaning.** Use `c1` first. In `sequential` and `diverging`, keep
+  the order of the levels.
+- **More than six groups** is not a palette problem. Group them, or show them
+  one after another (§5).
+- **The skins and palettes are starting points.** A user may mix them, change
+  one token, or describe another style. Then write the tokens into the scene's
+  own CSS or `style()` call, and take new data colours from
+  `yanglabkit-scicolor`.
+- **A style never changes a number, a position, or a timing.** Two styles of
+  one scene differ only in tokens.
+
+**In the scene.**
+
+- HTML: `<div id="stage" … data-skin="paper" data-palette="pair">`. The tokens
+  are CSS variables (`var(--ground)`, `var(--ink)`, `var(--muted)`,
+  `var(--rule)`, `var(--panel)`, `var(--stroke)`, `var(--radius)`,
+  `var(--title-weight)`, `var(--c1)` to `var(--c6)`, with `--accent` = `c1`
+  and `--second` = `c2`). `motion.color('accent')` returns a token's value
+  for use in code. A project palette overrides tokens in the scene's own CSS:
+  `#stage { --c1: #…; }`.
+- matplotlib: `ST = style("paper", "pair")` from `motion_helpers`, then
+  `ST.ground`, `ST.ink`, `ST.muted`, `ST.rule`, `ST.panel`, `ST.stroke`,
+  `ST.radius`, `ST.title_weight`, `ST.colors`, `ST.accent`, `ST.second`.
+- Take every colour from the tokens. A hex code typed into the scene does not
+  follow a change of style.
+
+**The sample frame.** Before the motion is written, the user sees one still
+frame and agrees to the look. A look that is wrong is cheap to change in one
+frame and costly to change in a finished animation.
+
+1. Build the scene far enough that its **end frame is complete**: every
+   element in its final place, with the real words and numbers of the plan.
+   The end frame is the one that must hold the whole result (§6), so it tests
+   the layout hardest.
+2. Render it:
+
+   ```
+   uv run <skill>/scripts/sample.py scene.html --out out/<name>.sample.png
+   uv run <skill>/scripts/sample.py scene.html --out out/<name>.sample.png --skins plain,paper,slate
+   ```
+
+   With `--skins` or `--palettes` the script renders the same frame once per
+   style and puts them side by side, each with its name. `--at SECONDS` picks
+   another moment.
+3. Look at it yourself first, at full size and at about a third of it. Fix
+   what §4 forbids (small text, low contrast, crowding) before showing it.
+4. Show it and stop:
+
+   | Route (§14) | What to show | Then |
+   |---|---|---|
+   | Q&A | Two or three styles side by side, when the user has not named one. Say which you recommend and why in one line. | Wait for the choice. |
+   | Automatic | One sample frame in the style you chose, together with the plan. | One stop for both. |
+   | Unattended (`yanglabkit-goalrun`) | Nothing. Record the style in the plan's Choices list as assumed. | No stop. |
+
+5. The agreed frame is binding for the look: ground, palette, type, and
+   layout. If the finished animation has to depart from it (text did not fit,
+   a colour failed contrast), say so at delivery.
+
+Do not offer more than three styles at once, and do not offer a style that
+does not fit the use (for example `slate` for a figure that will sit in a
+white README).
 
 ---
 

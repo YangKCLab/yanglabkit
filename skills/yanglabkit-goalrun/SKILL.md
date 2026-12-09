@@ -91,7 +91,7 @@ decidable state.
 | `yanglabkit-figures` | `reference/target.md` (F1–F19) | figure file | mostly mechanical |
 | `yanglabkit-writing` | `reference/target.md` (W0.1–W3.5 by level, WT, WD, WK) | passage/file | judged (no mechanical items, by design) |
 | `yanglabkit-scicolor` | `reference/target.md` (C1–C10) | palette / its use in a figure | mixed |
-| `yanglabkit-motion` | `reference/target.md` (M1–M27) | animation (GIF, MP4, poster, alt text) | mixed; `scripts/check.py` decides M1–M10 |
+| `yanglabkit-motion` | `reference/target.md` (M1–M28) | animation (GIF, MP4, poster, alt text) | mixed; `scripts/check.py` decides M1–M10 |
 
 When a figure task uses scicolor (it always should), the figure's report
 covers the colour items via F6 — a separate scicolor report is only needed for

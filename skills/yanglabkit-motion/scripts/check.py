@@ -168,7 +168,8 @@ def main() -> None:
     audit_times = sorted({0.0, *[max(0.0, s["t1"] - 1 / fps) for s in steps]})
     probe = sorted({len(frames) - 1, len(frames) // 2, len(frames) // 5}, reverse=True)
     mismatched, audits, worst = [], [], 0
-    with open_scene(args.scene, scale=scale) as scene, tempfile.TemporaryDirectory() as tmp:
+    override = meta.get("style_override") or {}  # the frames may have been captured in another style
+    with open_scene(args.scene, scale, override.get("skin"), override.get("palette")) as scene, tempfile.TemporaryDirectory() as tmp:
         for idx in probe:  # out of order on purpose: a frame must not depend on earlier frames
             out = Path(tmp) / f"again_{idx}.png"
             scene.render(idx / fps, out)

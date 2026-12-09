@@ -12,7 +12,7 @@ The contract with capture.py:
   draw(t)  set the artists for time t; compute from t only, never from the frame before
 """
 import matplotlib.pyplot as plt
-from motion_helpers import ease, seg, steps  # noqa: F401  (also: lerp, line_up_to)
+from motion_helpers import ease, seg, steps, style  # noqa: F401  (also: lerp, line_up_to)
 
 FPS = 30
 PX = 0.72  # points per pixel at dpi 100: write sizes as pixels of the 1200 x 675 frame, times PX
@@ -22,8 +22,10 @@ FACTS = {
     "share": 0.48,  # Replace: where this number comes from
 }
 
-# Colour roles. Replace the values with a palette from yanglabkit-scicolor.
-GROUND, INK, MUTED, ACCENT = "#ffffff", "#1a1a1a", "#5f6368", "#0072b2"
+# The style (method §15). Skins: plain, paper, slate, poster. Palettes: pair, highlight,
+# categorical, sequential, diverging. A project palette replaces ST.colors with its own list.
+ST = style("plain", "pair")
+GROUND, INK, MUTED, ACCENT = ST.ground, ST.ink, ST.muted, ST.accent
 
 # 2. The steps, in order: (name, seconds, words that first appear in the step).
 S = steps([
@@ -47,10 +49,11 @@ def setup():
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], labels=["0%", "25%", "50%", "75%", "100%"])
     ax.set_yticks([])
     ax.tick_params(labelsize=24 * PX, colors=INK, length=6, width=1.2)
+    ax.spines["bottom"].set_color(INK)
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
 
-    fig.text(0.05, 0.93, "Replace this title with the viewer's question", fontsize=40 * PX, fontweight="bold", color=INK, va="top")
+    fig.text(0.05, 0.93, "Replace this title with the viewer's question", fontsize=40 * PX, fontweight=ST.title_weight, color=INK, va="top")
     # gid="note" marks small print (sources, caveats): check.py allows it to be smaller than other text.
     A["note"] = fig.text(0.05, 0.045, "Source: replace with the source of the numbers.", fontsize=18 * PX, color=MUTED, gid="note")
     (A["bar"],) = ax.barh([0.45], [0], height=0.6, color=ACCENT)
