@@ -22,9 +22,9 @@ FACTS = {
     "share": 0.48,  # Replace: where this number comes from
 }
 
-# The style (method §15). Skins: plain, paper, slate, poster. Palettes: pair, highlight,
+# The style (method §15). Skins: paper, plain, slate, poster. Palettes: pair, highlight,
 # categorical, sequential, diverging. A project palette replaces ST.colors with its own list.
-ST = style("plain", "pair")
+ST = style("paper", "pair")
 GROUND, INK, MUTED, ACCENT = ST.ground, ST.ink, ST.muted, ST.accent
 
 # 2. The steps, in order: (name, seconds, words that first appear in the step).

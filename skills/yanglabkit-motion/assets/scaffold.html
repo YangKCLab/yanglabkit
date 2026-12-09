@@ -16,10 +16,10 @@ html, body { margin: 0; background: #e9e9e9; }
 /* Named styles (method §15). A skin sets the ground, ink and line weight; a palette sets the data colours
    --c1 to --c6. Choose them with data-skin and data-palette on #stage. The same values are in
    scripts/motion_helpers.py. A project palette overrides them from the scene's own CSS: #stage { --c1: …; } */
-:where(#stage) { --ground: #ffffff; --ink: #1a1a1a; --muted: #5f6368; --rule: #d0d3d6; --panel: #f3f4f5; --stroke: 2px; --radius: 2px; --title-weight: 700; --c1: #0071b2; --c2: #d55e00;
+:where(#stage) { --ground: #faf7f0; --ink: #1f1d1a; --muted: #5e5a52; --rule: #d8d2c4; --panel: #ffffff; --stroke: 2px; --radius: 4px; --title-weight: 700; --c1: #0071b2; --c2: #d55e00;
   --accent: var(--c1);  /* the one thing to look at */
   --second: var(--c2);  /* a second group, only when two groups are compared */ }
-:where(#stage[data-skin="paper"]) { --ground: #faf7f0; --ink: #1f1d1a; --muted: #5e5a52; --rule: #d8d2c4; --panel: #ffffff; --stroke: 2px; --radius: 4px; --title-weight: 700; }
+:where(#stage[data-skin="plain"]) { --ground: #ffffff; --ink: #1a1a1a; --muted: #5f6368; --rule: #d0d3d6; --panel: #f3f4f5; --stroke: 2px; --radius: 2px; --title-weight: 700; }
 :where(#stage[data-skin="slate"]) { --ground: #15212b; --ink: #f1f4f6; --muted: #a7b3bd; --rule: #3a4a57; --panel: #1e2d3a; --stroke: 2.5px; --radius: 4px; --title-weight: 700; }
 :where(#stage[data-skin="poster"]) { --ground: #ffffff; --ink: #0d0d0d; --muted: #4d4d4d; --rule: #0d0d0d; --panel: #f0f0f0; --stroke: 4px; --radius: 0px; --title-weight: 800; }
 :where(#stage[data-palette="pair"]) { --c1: #0071b2; --c2: #d55e00; }
@@ -44,8 +44,8 @@ html, body { margin: 0; background: #e9e9e9; }
 </head>
 <body>
 <!-- data-width / data-height: frame size in px. data-fps: capture rate. -->
-<!-- data-skin: plain, paper, slate or poster. data-palette: pair, highlight, categorical, sequential or diverging (§15). -->
-<div id="stage" data-width="1200" data-height="675" data-fps="30" data-skin="plain" data-palette="pair">
+<!-- data-skin: paper (default), plain, slate or poster. data-palette: pair, highlight, categorical, sequential or diverging (§15). -->
+<div id="stage" data-width="1200" data-height="675" data-fps="30" data-skin="paper" data-palette="pair">
 <!-- scene:markup — static elements of the scene go below -->
 <h1 class="title" id="title">Replace this title with the viewer's question</h1>
 <svg id="chart" width="1200" height="675" viewBox="0 0 1200 675"></svg>
@@ -251,7 +251,7 @@ html, body { margin: 0; background: #e9e9e9; }
     $, $$, h, s, put, move, enter, stroke, text,
     scale, axis, linePath, lineUpTo,
     scene: start, seek, play, pause, audit,
-    get skin() { return stage.dataset.skin || 'plain'; },
+    get skin() { return stage.dataset.skin || 'paper'; },
     get palette() { return stage.dataset.palette || 'pair'; },
     get duration() { return duration; },
     get stepList() { return stepList.map((x) => ({ name: x.name, t0: x.t0, t1: x.t1, words: x.words })); },

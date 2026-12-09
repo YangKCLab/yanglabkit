@@ -401,7 +401,7 @@ each; the automatic route takes the default.
 | 4 | Kind and concrete case | Show the design, the result, or both? Which single case stands for the design? | §1: the result if one chart carries the claim; the design if the method is the news. The case is the first real example in the materials. |
 | 5 | Keep and cut | Which comparison or qualification must stay? What can go? | Keep the qualification that keeps the answer true; cut in the order of §1. |
 | 6 | Takeaway wording | How strongly should the takeaway state the finding? | The authors' own wording, shortened. Never stronger than the source. |
-| 7 | Look | Is there a palette, a figure, or a site to match? If not: which skin and palette (§15)? Plain, or with more polish? | The project's palette if it has one. Otherwise the skin that fits the place of row 3 (`plain` for a paper thread or README, `slate` for a dark talk, `poster` for a phone feed), and the palette that fits the data (§15); two or three polish techniques whose conditions hold (§13). The sample frame of §15 settles it. |
+| 7 | Look | Is there a palette, a figure, or a site to match? If not: which skin and palette (§15)? Plain, or with more polish? | The project's palette if it has one. Otherwise `paper`, unless the place of row 3 calls for another skin (`plain` on a white README or next to journal figures, `slate` for a dark talk, `poster` for a phone feed), and the palette that fits the data (§15); two or three polish techniques whose conditions hold (§13). The sample frame of §15 settles it. |
 | 8 | Format | Length, frame shape, language, backend? | The shortest row of the §1 table that fits; 1200 × 675; the language of the source; backend by §12. |
 | 9 | Sharing | Are the results public? | Treat them as unpublished: outputs stay local. |
 
@@ -456,8 +456,8 @@ palette does not cover.
 
 | Skin | Looks like | Use it for |
 |---|---|---|
-| `plain` (default) | White ground, near-black ink, thin lines. The look of a journal figure. | A paper thread, a README, a result chart that sits next to the paper's own figures. |
-| `paper` | Warm off-white ground, soft black ink. | A post or essay for a general audience; long reading on a bright screen. |
+| `paper` (default) | Warm off-white ground, soft black ink. | Most posts: a paper thread, a post or essay for a general audience. |
+| `plain` | White ground, near-black ink, thin lines. The look of a journal figure. | A README or page with a white background; a result chart that sits next to the paper's own figures. |
 | `slate` | Dark blue-grey ground, light ink, lighter data colours. | A talk in a dark room; a slide deck or a site with a dark theme. |
 | `poster` | White ground, black ink, heavy title, thick lines, square corners. | A phone feed or outreach, where the frame is seen very small. Few marks, large. |
 

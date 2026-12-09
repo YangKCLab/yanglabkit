@@ -177,7 +177,7 @@ PALETTES = {
 }
 
 
-def style(skin: str = "plain", palette: str = "pair") -> SimpleNamespace:
+def style(skin: str = "paper", palette: str = "pair") -> SimpleNamespace:
     """The colours and weights of a named style.
 
     Returns ground, ink, muted, rule, panel, stroke, radius, title_weight, dark,

@@ -71,12 +71,12 @@ folder, never inside `<skill>`.
    State the choice.
 3. **Sample frame (§15).** Copy `assets/scaffold.html` (§10) or
    `assets/scene.py` (§11) and build the scene until its end frame is
-   complete. Choose a skin (`plain`, `paper`, `slate`, `poster`) and a palette
-   (`pair`, `highlight`, `categorical`, `sequential`, `diverging`), unless the
-   project has its own palette. Render the still:
+   complete. Choose a skin (`paper` is the default; also `plain`, `slate`,
+   `poster`) and a palette (`pair`, `highlight`, `categorical`, `sequential`,
+   `diverging`), unless the project has its own palette. Render the still:
 
    ```
-   uv run <skill>/scripts/sample.py scene.html --out out/<name>.sample.png --skins plain,paper,slate
+   uv run <skill>/scripts/sample.py scene.html --out out/<name>.sample.png --skins paper,plain,slate
    ```
 
    Q&A route: show two or three styles side by side and wait for the user's
